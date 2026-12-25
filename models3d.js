@@ -11,13 +11,19 @@
 (() => {
   const hasThree = Boolean(window.THREE);
   const THREE = window.THREE;
-  const isMobile3D = Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 620 ||
-    (navigator.maxTouchPoints > 0 && Math.max(window.innerWidth || 1280, window.innerHeight || 720) <= 1024);
+  const _qs3 = new URLSearchParams(window.location.search);
+  const _forceHQ3 = _qs3.get("introPortrait") === "1" || _qs3.get("introAudit") === "1";
+  const isMobile3D = !_forceHQ3 && Boolean(
+    window.__HK_MOBILE_LITE ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 620
+  );
   let renderer = null;
   function ensureRenderer() {
-    if (renderer || !hasThree) return renderer;
+    // Zero WebGL contexts on mobile lite mode -> prevents pinch-zoom/Jetsam crashes completely!
+    if (isMobile3D || renderer || !hasThree) return renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile3D, powerPreference: "default" });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "default" });
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NoToneMapping; // keep warm pastel storybook colors faithful!
@@ -1155,13 +1161,13 @@
   function scan() {
     entries = [...document.querySelectorAll("canvas[data-origami]")].map((el) => {
       const kind = el.dataset.origami;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile3D ? 1.25 : 2);
+      const dpr = isMobile3D ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const w = Number(el.getAttribute("width")) || 260;
       const h = Number(el.getAttribute("height")) || 300;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
       const ctx = el.getContext("2d");
-      return { el, kind, ctx, w, h, dpr, model: null, modelTried: false, wasActive: false, openAt: 0, forcedU: null };
+      return { el, kind, ctx, w, h, dpr, model: null, modelTried: false, wasActive: false, openAt: 0, forcedU: null, lastDraw: 0 };
     });
   }
 
@@ -1170,7 +1176,7 @@
   const start = performance.now();
   function tick(now) {
     requestAnimationFrame(tick);
-    if (document.body.classList.contains("intro-cg-active") || document.body.classList.contains("rotate-gate-open")) return;
+    if (document.body.classList.contains("intro-cg-active")) return;
     const t = (now - start) / 1000;
     for (const e of entries) {
       const sceneEl = e.el.closest(".pano-scene");
@@ -1181,7 +1187,7 @@
       }
       if (!e.modelTried) {
         e.modelTried = true;
-        if (FACTORIES[e.kind] && ensureRenderer()) {
+        if (!isMobile3D && FACTORIES[e.kind] && ensureRenderer()) {
           e.model = FACTORIES[e.kind]();
         }
       }
@@ -1189,7 +1195,17 @@
         e.wasActive = true;
         e.openAt = now;
         e.forcedU = null;
+        e.lastDraw = 0;
       }
+      if (isMobile3D && e.lastDraw > 0) {
+        const settling = (now - e.openAt) < (UNFOLD_MS + UNFOLD_DELAY_MS + 180);
+        if (!settling) {
+          if (now - e.lastDraw < 140) continue; // calm ~7fps idle on mobile!
+        } else if (now - e.lastDraw < 40) {
+          continue; // smooth ~25fps unfold on mobile!
+        }
+      }
+      e.lastDraw = now;
       const openU = e.forcedU !== null
         ? e.forcedU
         : clamp01((now - e.openAt - UNFOLD_DELAY_MS) / UNFOLD_MS);

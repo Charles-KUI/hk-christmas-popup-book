@@ -1,5 +1,13 @@
 (() => {
   const STORAGE_KEY = "hk_xmas_menu_picked_v3";
+  const _qs = new URLSearchParams(window.location.search);
+  const _forceHQ = _qs.get("introPortrait") === "1" || _qs.get("introAudit") === "1";
+  const IS_MOBILE_LITE = !_forceHQ && (
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 620
+  );
+  window.__HK_MOBILE_LITE = IS_MOBILE_LITE;
+  if (IS_MOBILE_LITE && document.body) document.body.classList.add("is-mobile-lite");
   let pickedIds = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -781,6 +789,7 @@
   }
 
   function initDeskSnow() {
+    if (IS_MOBILE_LITE) return;
     const host = document.getElementById("deskSnow");
     for (let i = 0; i < 18; i++) {
       const s = document.createElement("span");
@@ -1360,6 +1369,27 @@
         });
       }
     }
+    if (IS_MOBILE_LITE) {
+      // Evict far-away leaves & images on mobile so RAM + zoom GPU tiles stay minimal across all 18 spreads!
+      document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
+        const idx = Number(leaf.dataset.idx);
+        const far = Math.abs(idx - center) > 2;
+        leaf.style.display = far ? "none" : "";
+        if (far) {
+          leaf.querySelectorAll("[data-bg]").forEach((el) => {
+            if (el.style.backgroundImage) el.style.backgroundImage = "";
+          });
+        }
+      });
+      document.querySelectorAll("#panoTheater .pano-scene").forEach((sc) => {
+        const sp = Number(sc.dataset.spread);
+        if (Math.abs(sp - center) > 2) {
+          sc.querySelectorAll("img[data-src]").forEach((img) => {
+            if (img.getAttribute("src")) img.removeAttribute("src");
+          });
+        }
+      });
+    }
   }
 
   function updateBook(snd = true, fromCover = false) {
@@ -1368,6 +1398,13 @@
     asm.classList.toggle("state-closed-back", currentSpread === TOTAL_LEAVES);
     fitBookToViewport();
     hydrateNearbySpreads(currentSpread);
+    if (IS_MOBILE_LITE) {
+      const tilt = document.getElementById("bookTilt");
+      if (tilt) {
+        tilt.style.setProperty("--tilt-x", `${autoTiltFor(currentSpread)}deg`);
+        tilt.style.setProperty("--tilt-y", "0deg");
+      }
+    }
 
     document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
       const idx = Number(leaf.dataset.idx);
@@ -1452,6 +1489,13 @@
     const tilt = document.getElementById("bookTilt");
     const theater = document.getElementById("panoTheater");
     const base = () => autoTiltFor(currentSpread);
+    if (IS_MOBILE_LITE) {
+      if (tilt) {
+        tilt.style.setProperty("--tilt-x", `${base()}deg`);
+        tilt.style.setProperty("--tilt-y", "0deg");
+      }
+      return;
+    }
     let tNx = 0, tNy = 0, cNx = 0, cNy = 0;
     let cTiltX = base();
     let rafActive = true;
@@ -1844,9 +1888,16 @@
       cleanupT = setTimeout(finalize, durMs + 60);
     };
 
+    const activePointers = new Set();
     asm.addEventListener("dragstart", (e) => e.preventDefault());
 
     asm.addEventListener("pointerdown", (e) => {
+      activePointers.add(e.pointerId);
+      if (activePointers.size >= 2) {
+        if (drag && drag.committed) { const d = drag; drag = null; finishDrag(d, false); }
+        else if (drag) drag.cancelled = true;
+        return;
+      }
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (document.querySelector(".table-overlay.open")) return;
       if (e.target.closest("button, input, textarea, select, a, label, .index-tabs, .ribbon-rack, .rpg-preview, .rpg-hover-card, .rpg-standee, .rpg-chip, .stage-decor, .wax-pill, .library-card, .desk-turn, .desk-footer, .ink-heart-btn")) return;
@@ -1864,6 +1915,10 @@
     });
 
     window.addEventListener("pointermove", (e) => {
+      if (activePointers.size >= 2) {
+        if (drag && drag.committed) { const d = drag; drag = null; finishDrag(d, false); }
+        return;
+      }
       if (!drag || e.pointerId !== drag.pointerId || drag.cancelled) return;
       if (e.pointerType === "mouse" && e.buttons === 0 && drag.committed) {
         const d = drag; drag = null; finishDrag(d, d.p >= 0.28); return;
@@ -1896,6 +1951,7 @@
     }, { passive: true });
 
     const onEnd = (e) => {
+      activePointers.delete(e.pointerId);
       if (!drag || e.pointerId !== drag.pointerId) return;
       const d = drag;
       drag = null;

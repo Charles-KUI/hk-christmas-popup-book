@@ -2659,7 +2659,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "101";
+    const V = "102";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -4356,16 +4356,33 @@
       const dm = cachedDomMatch || computeDomMatchTarget();
       const aspectNow = Math.max(0.36, camera.aspect || (W / H));
 
-      // Offline vertical video recording mode (?introPortrait=1) keeps rock-steady full-book framing
+      // Offline vertical video recording mode (?introPortrait=1):
+      // Tactile centered Act 1 pencil close-up (0.0–9.6s), gliding smoothly out into rock-steady full-book portrait framing (9.6s+)!
       if (isForcedPortrait) {
         const fovP = 46.5;
         const halfTan = Math.tan(THREE.MathUtils.degToRad(fovP * 0.5));
         const distFit = clamp(4.65 / Math.max(0.14, halfTan * aspectNow), 16.2, 26.5);
         const pY = distFit * 0.39;
         const pZ = distFit * 0.96;
-        const ease1 = smoothstep(0.0, 9.6, t);
-        _camPos.set(0.0, lerp(pY + 0.20, pY, ease1), lerp(pZ - 0.8, pZ, ease1));
-        _camTgt.set(0.0, lerp(0.82, 1.38, ease1), 0.25);
+        _pHeroFit.set(0.0, pY, pZ);
+        _tHeroFit.set(0.0, 1.38, 0.25);
+        if (t < 9.6) {
+          const u = clamp01(t / 9.6);
+          const uS = lerp(u, easeInOutCubic(u), 0.12);
+          _camPos.copy(act1CamSpline.getPointAt(uS));
+          _camTgt.copy(act1TgtSpline.getPointAt(uS));
+          const baseFov = lerp(32.5, 35.6, uS) - Math.sin(uS * Math.PI) * 2.0;
+          const cxK = smoothstep(0.08, 0.24, u);
+          _camTgt.x = lerp(_camTgt.x, _camTgt.x * 0.28, cxK);
+          _camPos.x = lerp(_camPos.x, _camPos.x * 0.36, cxK);
+          _camPos.sub(_camTgt).multiplyScalar(1.62).add(_camTgt);
+          const pullU = smoothstep(0.62, 1.00, u);
+          _camPos.lerp(_pHeroFit, pullU);
+          _camTgt.lerp(_tHeroFit, pullU);
+          return { pos: _camPos, tgt: _camTgt, fov: lerp(baseFov + 5.8, fovP, pullU) };
+        }
+        _camPos.copy(_pHeroFit);
+        _camTgt.copy(_tHeroFit);
         return { pos: _camPos, tgt: _camTgt, fov: fovP };
       }
 
@@ -5525,30 +5542,14 @@
       return;
     }
 
-    // Mobile portrait: show calm emerald-gold "建议横屏观看" gate BEFORE allocating WebGL VRAM!
-    const isTouchPhonePortrait = params.get("introRotateTest") === "1" || (
-      !isDebugMode &&
-      window.matchMedia &&
-      window.matchMedia("(max-width: 900px) and (orientation: portrait)").matches &&
-      (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches)
+    // Mobile devices: skip heavy 3D WebGL opening cutscene completely for instant launch & zero crashes!
+    const skipForMobile = !isDebugMode && Boolean(
+      window.__HK_MOBILE_LITE ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 620
     );
-    if (isTouchPhonePortrait) {
-      let gateStarted = false;
-      document.body.classList.add("rotate-gate-open");
-      const dismissAndStart = () => {
-        if (gateStarted) return;
-        gateStarted = true;
-        window.removeEventListener("resize", onRotateCheck);
-        window.removeEventListener("orientationchange", onRotateCheck);
-        document.body.classList.remove("rotate-gate-open");
-        requestAnimationFrame(() => ensureCtrlAndStart());
-      };
-      const onRotateCheck = () => {
-        if (window.innerWidth > window.innerHeight) dismissAndStart();
-      };
-      document.getElementById("btnContinuePortrait")?.addEventListener("click", dismissAndStart, { once: true });
-      window.addEventListener("resize", onRotateCheck);
-      window.addEventListener("orientationchange", onRotateCheck);
+    if (skipForMobile) {
+      skipToBook();
       return;
     }
 

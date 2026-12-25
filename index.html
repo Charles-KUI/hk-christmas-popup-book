@@ -2,30 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>香港圣诞立体书</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23163022'/%3E%3Cpath d='M16 4c.9 7 4.9 11 12 12-7.1 1-11.1 5-12 12-.9-7-4.9-11-12-12 7.1-1 11.1-5 12-12Z' fill='%23f0cf7d'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=100" />
+  <link rel="stylesheet" href="./styles.css?v=102" />
 </head>
 <body>
-  <!-- Mobile Portrait Gentle Landscape Recommendation Gate (delays heavy WebGL until rotated or dismissed) -->
-  <div class="rotate-hint" id="rotateHint" role="dialog" aria-modal="true" aria-label="建议横屏观看">
-    <div class="rh-card">
-      <div class="rh-icon" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="20" y="10" width="24" height="44" rx="4.5" stroke="#ecd084" stroke-width="2.2" fill="rgba(236,208,132,0.08)"/>
-          <circle cx="32" cy="48" r="1.8" fill="#ecd084"/>
-          <path d="M12 24a22 22 0 0 1 8-14" stroke="rgba(236,208,132,0.58)" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M10 19l2 5 5-1.5" stroke="rgba(236,208,132,0.58)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="rh-title">建议横屏观看</div>
-      <div class="rh-sub">旋转手机，体验完整立体书与开场动画</div>
-      <button class="rh-dismiss" id="btnContinuePortrait" type="button">继续竖屏浏览 ›</button>
-    </div>
-  </div>
-
-  <!-- Continuous One-Take 3D Origami Opening Cutscene -->
+  <!-- Continuous One-Take 3D Origami Opening Cutscene (Desktop) -->
   <div class="intro-overlay" id="introOverlay" aria-label="折纸圣诞开场动画">
     <div class="intro-loader" id="introLoader" aria-live="polite">
       <div class="il-star" aria-hidden="true">
@@ -119,10 +102,10 @@
 
   <script src="./assets/vendor/three.min.js"></script>
   <script src="./data.js?v=85"></script>
-  <script src="./models3d.js?v=101"></script>
+  <script src="./models3d.js?v=102"></script>
   <script src="./gamemap3d.js?v=85"></script>
   <script src="./diorama.js?v=85"></script>
-  <script src="./app.js?v=100"></script>
-  <script src="./intro3d.js?v=101"></script>
+  <script src="./app.js?v=102"></script>
+  <script src="./intro3d.js?v=102"></script>
 </body>
 </html>
