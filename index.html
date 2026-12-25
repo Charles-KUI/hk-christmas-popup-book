@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港圣诞立体书</title>
+  <link rel="stylesheet" href="./styles.css?v=87" />
+</head>
+<body>
+  <!-- Continuous One-Take 3D Origami Opening Cutscene -->
+  <div class="intro-overlay" id="introOverlay" aria-label="折纸圣诞开场动画">
+    <div class="intro-canvas-host" id="introCanvasHost"></div>
+    <button class="intro-skip" id="btnSkipIntro" type="button">跳过开场 ›</button>
+  </div>
+  <div class="desk-snow" id="deskSnow" aria-hidden="true"></div>
+  <div class="desk-sprig left-sprig" aria-hidden="true"></div>
+  <div class="desk-sprig right-sprig" aria-hidden="true"></div>
+
+  <main class="table-stage">
+    <div class="book-world" id="bookWorld">
+      <div class="book-tilt" id="bookTilt">
+        <div class="book-assembly state-closed-front" id="bookAssembly">
+          <div class="book-shadow" aria-hidden="true"></div>
+          <div class="board-back left-board" aria-hidden="true"></div>
+          <div class="board-back right-board" aria-hidden="true"></div>
+          <div class="paper-stack left-stack" aria-hidden="true"></div>
+          <div class="paper-stack right-stack" aria-hidden="true"></div>
+          <div class="spine-ridge" aria-hidden="true"></div>
+          <div class="spine-stitch" aria-hidden="true"></div>
+
+          <!-- Single woven silk directory ribbon tucked INSIDE the thick paper block -->
+          <div class="ribbon-rack" aria-label="丝带书签">
+            <button class="ribbon r-red" id="ribLookup" type="button" title="目录"><span>目录</span></button>
+          </div>
+
+          <!-- Physical turning leaves -->
+          <div class="leaves-host" id="leavesHost"></div>
+
+          <!-- Unified Multi-Layer Illustrated Pop-Up Diorama Theater -->
+          <div class="pano-theater" id="panoTheater" aria-live="polite"></div>
+
+          <!-- Right-edge die-cut cloth index tabs (after theater for clean hit-testing) -->
+          <aside class="index-tabs" id="indexTabs" aria-label="书签索引"></aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiet ink corner turn tabs on desk -->
+    <button class="desk-turn prev" id="btnPrev" type="button" aria-label="上一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="desk-turn next" id="btnNext" type="button" aria-label="下一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <!-- Ultra-minimal desk footer -->
+    <div class="desk-footer">
+      <span class="df-folio" id="deskFolio">封面</span>
+      <button class="df-icon" id="btnSound" type="button" title="音效开关" aria-label="切换圣诞音效"></button>
+      <button class="df-icon df-music" id="btnMusic" type="button" title="圣诞背景乐" aria-label="切换圣诞背景音乐"></button>
+      <button class="df-icon df-replay" id="btnReplayIntro" type="button" title="重播开场动画" aria-label="重播开场动画"></button>
+    </div>
+  </main>
+
+  <!-- Lookup polaroid mat -->
+  <div class="table-overlay" id="findOverlay" role="dialog" aria-label="寻宝卡片">
+    <div class="parchment-mat">
+      <button class="mat-close" id="btnCloseFind" type="button" aria-label="收起">×</button>
+      <div class="mat-title" id="findTitle">寻宝卡片</div>
+      <div class="mat-cards" id="findCards"></div>
+    </div>
+  </div>
+
+  <!-- Vintage HK Postcard Detail View -->
+  <div class="table-overlay" id="postcardOverlay" role="dialog" aria-modal="true" aria-label="明信片详情">
+    <div class="postcard">
+      <button class="mat-close" id="btnClosePostcard" type="button" aria-label="关闭">×</button>
+      <div id="postcardContent"></div>
+    </div>
+  </div>
+
+  <!-- Christmas paper-craft burst layer for heart likes -->
+  <div class="xmas-burst-layer" id="xmasBurstLayer" aria-hidden="true"></div>
+
+  <div class="ink-toast" id="inkToast"></div>
+
+  <script src="./assets/vendor/three.min.js"></script>
+  <script src="./data.js?v=85"></script>
+  <script src="./models3d.js?v=85"></script>
+  <script src="./gamemap3d.js?v=85"></script>
+  <script src="./diorama.js?v=85"></script>
+  <script src="./app.js?v=93"></script>
+  <script src="./intro3d.js?v=93"></script>
+</body>
+</html>
