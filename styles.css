@@ -2816,34 +2816,41 @@ body.is-mobile-lite .mob-topnav {
 }
 .mob-tab {
   appearance: none;
-  border: 1px solid rgba(112, 82, 52, 0.3);
-  background: #fbf4e6;
+  border: 1px solid rgba(118, 88, 56, 0.34);
+  outline: 1px dashed rgba(118, 88, 56, 0.24);
+  outline-offset: -3.5px;
+  background: linear-gradient(176deg, #fdf8ec 0%, #f2e4ca 100%);
   color: #463222;
   font-family: var(--font-title);
   font-size: 13.5px;
-  padding: 6px 14px;
+  padding: 6.5px 15px;
   border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(72, 48, 24, 0.12);
+  box-shadow: 0 2px 0 #d5c19e, 0 5px 10px rgba(72, 48, 24, 0.14);
   white-space: nowrap;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.16s ease;
 }
+.mob-tab:active { transform: translateY(1px) scale(0.97); }
 .mob-tab.active {
-  background: var(--crimson);
+  background: linear-gradient(176deg, #ba493e 0%, #9b352c 100%);
   color: #fff8ea;
-  border-color: var(--crimson);
+  border-color: #8f3026;
+  outline-color: rgba(255, 242, 214, 0.38);
+  box-shadow: 0 2px 0 #6f221b, 0 5px 12px rgba(120, 38, 28, 0.24);
 }
 .mob-tab.is-dir {
-  background: #234232;
+  background: linear-gradient(176deg, #274c39 0%, #193426 100%);
   color: #f6e1a4;
-  border-color: #234232;
+  border-color: #163022;
+  outline-color: rgba(242, 210, 130, 0.35);
+  box-shadow: 0 2px 0 #0e2017, 0 5px 12px rgba(18, 42, 28, 0.24);
 }
 
-/* Strip EVERY iOS WebKit pinch-zoom crash trigger: NO perspective, NO preserve-3d, NO backface split, NO feTurbulence, NO huge seamless paper bitmap! */
-body.is-mobile-lite .desk-snow,
+/* Strip ONLY real iOS WebKit pinch-zoom crash triggers: NO perspective, NO preserve-3d, NO backface split, NO feTurbulence, NO huge seamless paper bitmap!
+   Keep gentle, joyful 2D motion (ambient snow, swaying/glowing ornaments, ferry, train, pop-up entrance, click bursts & tactile shadows)! */
 body.is-mobile-lite .intro-overlay,
 body.is-mobile-lite #btnReplayIntro,
 body.is-mobile-lite .cover-sheen,
 body.is-mobile-lite .foil-glint,
-body.is-mobile-lite .stage-fx,
 body.is-mobile-lite .stage-patina,
 body.is-mobile-lite .stage-layer.is-lamp-glow,
 body.is-mobile-lite .book-shadow,
@@ -2855,6 +2862,9 @@ body.is-mobile-lite .ribbon-rack,
 body.is-mobile-lite .index-tabs,
 body.is-mobile-lite .board-edge {
   display: none !important;
+}
+body.is-mobile-lite .desk-flake {
+  color: rgba(255, 250, 236, 0.72);
 }
 body.is-mobile-lite .pano-scene:not(.active) {
   display: none !important;
@@ -2921,7 +2931,16 @@ body.is-mobile-lite .face {
   inset: 0 !important;
   transform: none !important;
   border-radius: 0 !important;
-  background-image: radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.45), rgba(196, 168, 128, 0.12)) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.48), rgba(196, 168, 128, 0.14)),
+    radial-gradient(rgba(128, 96, 64, 0.05) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 10px 10px !important;
+}
+body.is-mobile-lite .face-back {
+  box-shadow: inset -22px 0 26px -14px rgba(56, 36, 18, 0.24) !important;
+}
+body.is-mobile-lite .face-front {
+  box-shadow: inset 22px 0 26px -14px rgba(56, 36, 18, 0.24) !important;
 }
 body.is-mobile-lite .face.kraft-grid {
   background-color: #f2e6cf !important;
@@ -2932,15 +2951,21 @@ body.is-mobile-lite .face.kraft-grid {
 }
 body.is-mobile-lite .face.cover-front {
   background-color: #163022 !important;
-  background-image: url("./assets/covers/cover_emerald_leather.jpg?v=67") !important;
-  background-size: cover !important;
+  background-image:
+    linear-gradient(122deg, rgba(255, 244, 204, 0.11) 0%, transparent 34%, rgba(6, 16, 10, 0.22) 100%),
+    url("./assets/covers/cover_emerald_leather.jpg?v=67") !important;
+  background-size: 100% 100%, cover !important;
   border-radius: 0 !important;
+  box-shadow: inset 12px 0 18px -8px rgba(0, 0, 0, 0.45), inset -4px 0 10px rgba(242, 210, 126, 0.08) !important;
 }
 body.is-mobile-lite .face.cover-back {
   background-color: #461d22 !important;
-  background-image: url("./assets/covers/cover_burgundy_leather.jpg?v=67") !important;
-  background-size: cover !important;
+  background-image:
+    linear-gradient(122deg, rgba(255, 238, 198, 0.10) 0%, transparent 38%, rgba(16, 4, 8, 0.24) 100%),
+    url("./assets/covers/cover_burgundy_leather.jpg?v=67") !important;
+  background-size: 100% 100%, cover !important;
   border-radius: 0 !important;
+  box-shadow: inset -12px 0 18px -8px rgba(0, 0, 0, 0.45), inset 4px 0 10px rgba(242, 210, 126, 0.08) !important;
 }
 body.is-mobile-lite .face.printed-stage {
   background-repeat: no-repeat !important;
@@ -2997,6 +3022,41 @@ body.is-mobile-lite .pano-scene.active .stage-item {
   opacity: 1 !important;
   transition: none !important;
 }
+body.is-mobile-lite .book-assembly.mob-pop-enter .pano-scene.active .stage-item {
+  animation: mobPopIn 0.48s cubic-bezier(0.22, 1.24, 0.36, 1) var(--delay, 0.04s) backwards !important;
+}
+body.is-mobile-lite .book-assembly.mob-pop-enter .pano-scene.active .stage-decor {
+  animation: mobPopIn 0.44s cubic-bezier(0.22, 1.28, 0.36, 1) var(--ddelay, 0.10s) backwards !important;
+}
+body.is-mobile-lite .book-assembly.mob-pop-enter .pano-scene.active .whisper-note {
+  animation: mobNoteFade 0.42s ease 0.08s backwards !important;
+}
+body.is-mobile-lite .book-assembly.mob-pop-enter .pano-scene.active .p-tag {
+  animation: mobTagRise 0.40s cubic-bezier(0.22, 1.2, 0.36, 1) 0.12s backwards !important;
+}
+body.is-mobile-lite .book-world.mob-spread-in .pano-scene.active .stage-bg {
+  animation: mobSpreadFade 0.34s ease backwards !important;
+}
+@keyframes mobPopIn {
+  0%   { opacity: 0; translate: -50% 18px; scale: 0.94; }
+  100% { opacity: 1; translate: -50% 0; scale: 1; }
+}
+@keyframes mobNoteFade {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes mobTagRise {
+  0%   { opacity: 0; translate: 0 10px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+@keyframes mobSpreadFade {
+  0%   { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+@keyframes mobFerryDrift {
+  0%, 100% { transform: translate(-50%, -50%) translateX(-26px); }
+  50%      { transform: translate(-50%, -50%) translateX(26px); }
+}
 body.is-mobile-lite .pano-scene.active .stage-decor.is-ground,
 body.is-mobile-lite .pano-scene.active .stage-decor.is-hang {
   transform: none !important;
@@ -3022,6 +3082,7 @@ body.is-mobile-lite .rpg-badges {
 }
 body.is-mobile-lite .rpg-ferry {
   transform: translate(-50%, -50%) !important;
+  animation: mobFerryDrift 7s ease-in-out infinite !important;
 }
 body.is-mobile-lite .stage-layer,
 body.is-mobile-lite .stage-wing,
@@ -3044,20 +3105,20 @@ body.is-mobile-lite .whisper-note.scrap-hand {
   filter: none !important;
   mix-blend-mode: normal !important;
 }
-body.is-mobile-lite .stage-decor-inner,
-body.is-mobile-lite .edison-halo,
-body.is-mobile-lite .rpg-ferry,
-body.is-mobile-lite .rpg-dash,
-body.is-mobile-lite .fx-train-car {
-  animation: none !important;
+body.is-mobile-lite .stage-decor.is-lit {
+  opacity: 1 !important;
+  transform: scale(1.06) !important;
+}
+body.is-mobile-lite .stage-decor.is-lit .lamp-halo {
+  opacity: 0.94 !important;
 }
 /* Warm light-desk contrast for bottom controls on mobile */
 body.is-mobile-lite .desk-turn,
 body.is-mobile-lite .desk-footer {
-  background: rgba(251, 244, 230, 0.92) !important;
+  background: linear-gradient(176deg, #fdf8ec 0%, #f2e4ca 100%) !important;
   color: #3c2c20 !important;
-  border: 1px solid rgba(112, 82, 52, 0.28) !important;
-  box-shadow: 0 4px 12px rgba(72, 48, 24, 0.16) !important;
+  border: 1px solid rgba(118, 88, 56, 0.32) !important;
+  box-shadow: 0 2px 0 #d5c19e, 0 5px 12px rgba(72, 48, 24, 0.16) !important;
 }
 body.is-mobile-lite .df-folio,
 body.is-mobile-lite .df-icon {

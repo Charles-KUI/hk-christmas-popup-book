@@ -790,16 +790,17 @@
   }
 
   function initDeskSnow() {
-    if (IS_MOBILE_LITE) return;
     const host = document.getElementById("deskSnow");
-    for (let i = 0; i < 18; i++) {
+    if (!host) return;
+    const count = IS_MOBILE_LITE ? 10 : 18;
+    for (let i = 0; i < count; i++) {
       const s = document.createElement("span");
       s.className = "desk-flake";
       s.textContent = i % 2 === 0 ? "•" : "·";
-      s.style.left = `${(i * 5.6 + 2) % 100}vw`;
-      s.style.fontSize = `${14 + (i % 4) * 5}px`;
-      s.style.animationDuration = `${11 + (i % 5) * 2.5}s`;
-      s.style.animationDelay = `${-i * 1.1}s`;
+      s.style.left = `${(i * (100 / count) + 3) % 100}vw`;
+      s.style.fontSize = `${(IS_MOBILE_LITE ? 12 : 14) + (i % 4) * 4}px`;
+      s.style.animationDuration = `${12 + (i % 5) * 2.6}s`;
+      s.style.animationDelay = `${-i * 1.2}s`;
       host.appendChild(s);
     }
   }
@@ -1530,6 +1531,18 @@
       mobileSide = (target === 0 || target === TOTAL_LEAVES) ? "L" : side;
       if (target === currentSpread) { updateBook(true, false); return; }
       currentSpread = target;
+      const bw = document.getElementById("bookWorld");
+      const asm = document.getElementById("bookAssembly");
+      if (bw) {
+        bw.classList.remove("mob-spread-in");
+        void bw.offsetWidth;
+        bw.classList.add("mob-spread-in");
+      }
+      if (asm) {
+        asm.classList.remove("mob-pop-enter");
+        void asm.offsetWidth;
+        asm.classList.add("mob-pop-enter");
+      }
       updateBook(true, false);
       return;
     }

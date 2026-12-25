@@ -1161,7 +1161,7 @@
   function scan() {
     entries = [...document.querySelectorAll("canvas[data-origami]")].map((el) => {
       const kind = el.dataset.origami;
-      const dpr = isMobile3D ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isMobile3D ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 2);
       const w = Number(el.getAttribute("width")) || 260;
       const h = Number(el.getAttribute("height")) || 300;
       el.width = Math.round(w * dpr);
