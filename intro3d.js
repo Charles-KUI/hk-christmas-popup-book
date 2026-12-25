@@ -6,7 +6,7 @@
 //   Act 4 (24.8–31.4s): Textured V-Fold pop-up closing (0.000mm floor sinking, 0.000mm cover penetration) + 0.0px walnut-desk WebGL-to-DOM match-cut!
 
 (() => {
-  const TOTAL_DUR = 28.4;
+  const TOTAL_DUR = 26.35;
   const HERO_DARK_TIME = 15.6;
   const HERO_BRIGHT_TIME = 21.0;
   const HERO_TIME = HERO_DARK_TIME;
@@ -2645,7 +2645,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "96";
+    const V = "97";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -2865,7 +2865,7 @@
           audioState.played.bgmStart = true;
           window.__hkStartBgmFadeIn(0.16, 1800);
         }
-        if (!audioState.played.bgmSwell && t >= 9.6 && t < 26.5) {
+        if (!audioState.played.bgmSwell && t >= 9.6 && t < 24.8) {
           audioState.played.bgmStart = true;
           audioState.played.bgmSwell = true;
           window.__hkStartBgmFadeIn(0.28, 2200);
@@ -2888,7 +2888,7 @@
       if (playing && !isSoundMuted()) {
         if (!audioState.played.sparkle && t >= 9.8  && t < 11.8) { audioState.played.sparkle = true; playOneShotSfx("fairy_sparkle", 0.26); }
         if (!audioState.played.bell    && t >= 16.8 && t < 18.8) { audioState.played.bell = true;    playOneShotSfx("magic_bell", 0.28); }
-        if (!audioState.played.close   && t >= 24.4 && t < 26.2) { audioState.played.close = true;   playOneShotSfx("page_big", 0.32); }
+        if (!audioState.played.close   && t >= 23.3 && t < 24.6) { audioState.played.close = true;   playOneShotSfx("page_big", 0.32); }
       }
     }
 
@@ -4346,8 +4346,8 @@
           _camTgt.set(0.0, lerp(0.82, 1.38, ease1), 0.25);
           return { pos: _camPos, tgt: _camTgt, fov: fovP };
         }
-        // Act 4 on real mobile browsers: smoothly glide from pulled-back portrait hero straight into 0.0px mobile DOM cover match-cut!
-        const u = easeInOutCubic(clamp01((t - 21.8) / 5.45));
+        // Act 4 on real mobile browsers: briskly glide from pulled-back portrait hero straight into 0.0px mobile DOM cover match-cut!
+        const u = easeInOutCubic(clamp01((t - 21.8) / 3.55));
         const fov = lerp(fovP, dm.fovDeg, u);
         _camPos.set(0.0, pY, pZ).lerp(dm.posEnd, u);
         _camTgt.set(0.0, 1.38, 0.25).lerp(dm.tgtEnd, u);
@@ -4372,8 +4372,8 @@
         _camTgt.copy(_tHero);
         fov = 35.6;
       } else {
-        // ACT 4 (21.8–28.4s): V-Fold bisection close + 0.0px transparent WebGL-to-DOM match-cut!
-        const u = easeInOutCubic(clamp01((t - 21.8) / 5.45));
+        // ACT 4 (21.8–26.35s): Brisk V-Fold bisection close + 0.0px transparent WebGL-to-DOM match-cut!
+        const u = easeInOutCubic(clamp01((t - 21.8) / 3.55));
         fov = lerp(35.6, dm.fovDeg, u);
         _camPos.lerpVectors(_pHero, dm.posEnd, u);
         _camPos.x += Math.sin(u * Math.PI) * 0.72;
@@ -4416,8 +4416,8 @@
       //   Act 3B (19.8–24.8s): Tree disperses into golden stardust -> warm Christmas Eve fireside study blooms bright!
       const hPhase = t - HERO_BRIGHT_TIME;
       const hearthFlicker = 1.0 + 0.14 * Math.sin(hPhase * 5.3) * Math.sin(hPhase * 2.1) + 0.07 * Math.sin(hPhase * 11.7);
-      const deskBlend = smoothstep(26.00, 27.25, t);
-      const handoffDissolve = smoothstep(27.55, 28.30, t);
+      const deskBlend = smoothstep(24.35, 25.35, t);
+      const handoffDissolve = smoothstep(25.60, 26.25, t);
 
       const act1LightU  = 1.0 - easeInOutCubic(smoothstep(8.6, 10.4, t));
       const roomBrightU = easeInOutCubic(smoothstep(16.9, 20.9, t));
@@ -4519,15 +4519,15 @@
           isTravel: false, liftY: 0, strokeKind: "resting",
         };
       }
-      // Show resting desk AO both BEFORE takeoff (0.0..0.45s) and AFTER landing (9.0..26.6s)!
+      // Show resting desk AO both BEFORE takeoff (0.0..0.45s) and AFTER landing (9.0..24.6s)!
       const restAOViz = (1.0 - smoothstep(0.24, 0.55, t)) + smoothstep(8.95, 9.35, t);
-      pencilRestAO.material.opacity = clamp01(restAOViz) * 0.80 * (1.0 - smoothstep(26.4, 27.4, t));
+      pencilRestAO.material.opacity = clamp01(restAOViz) * 0.80 * (1.0 - smoothstep(24.6, 25.4, t));
       const pencilCastsShad = t > 0.22 && t < 9.25;
       pencil.children.forEach((ch) => { if (ch.isMesh) ch.castShadow = pencilCastsShad; });
 
-      // --- 2. ACT 4 AUTHENTIC 1-DOF V-FOLD BISECTION CLOSING (22.00s -> 26.40s) ---
-      const closeU = easeInOutCubic(clamp01((t - 22.00) / 4.40));
-      const openFactor = 1.0 - smoothstep(21.60, 22.00, t);
+      // --- 2. ACT 4 BRISK AUTHENTIC 1-DOF V-FOLD BISECTION CLOSING (21.90s -> 24.65s) ---
+      const closeU = easeInOutCubic(clamp01((t - 21.90) / 2.75));
+      const openFactor = 1.0 - smoothstep(21.55, 21.90, t);
       const theta = Math.PI * (1.0 - closeU);
 
       leftArchSurf.updateArch(openFactor);
@@ -4563,7 +4563,7 @@
 
       const treeFormU     = smoothstep(9.6, 13.8, t);
       const treeDisperseU = smoothstep(16.8, 21.0, t);
-      const treeLingerFade = 1.0 - smoothstep(21.7, 23.4, t);
+      const treeLingerFade = 1.0 - smoothstep(21.6, 22.8, t);
       const treeStats = magicTree.update(t, treeFormU, treeDisperseU, treeLingerFade);
       const totalRoomLight = hemiLight.intensity + keyLight.intensity + rimLightL.intensity + rimLightR.intensity +
                              warmBounce.intensity + hearthLight.intensity + hearthLowLight.intensity + draftRakeLight.intensity;
@@ -4698,7 +4698,7 @@
       }
 
       snowUniforms.uTime.value = t;
-      snowUniforms.uOpacity.value = 0.54 * (1.0 - smoothstep(25.0, 27.0, t));
+      snowUniforms.uOpacity.value = 0.54 * (1.0 - smoothstep(23.6, 25.1, t));
 
       // --- 4. ACT 4 PHYSICAL BOOK CLOSING (ZERO FLOOR SINKING + ZERO BLANK WHITE FLASH) & 0.0px MATCH-CUT ---
       const leftStackScaleY = lerp(0.78, 0.36, smoothstep(0.0, 0.76, closeU)) * (1.0 - smoothstep(0.76, 0.96, closeU));
@@ -4739,7 +4739,7 @@
       deskPropsGrp.visible = deskBlend < 0.85;
       pencil.visible = deskBlend < 0.85;
 
-      const tuckU = smoothstep(26.05, 27.00, t);
+      const tuckU = smoothstep(24.40, 25.15, t);
       tabsGrp.position.x = -tuckU * 0.72;
       tabsGrp.visible = tuckU < 0.95;
       dirRibbon.position.z = lerp(-PAGE_H * 0.5 - 0.14, -PAGE_H * 0.5 + 0.25, tuckU);
@@ -4750,14 +4750,14 @@
       bookBaseAO.material.opacity = 0.78 * (1.0 - deskBlend * 0.65);
 
       const dmNow = cachedDomMatch || computeDomMatchTarget();
-      bookRoot.scale.x = lerp(1.0, dmNow.scaleXMatch, smoothstep(25.6, 27.25, t));
+      bookRoot.scale.x = lerp(1.0, dmNow.scaleXMatch, smoothstep(24.00, 25.35, t));
       // Smoothly match DOM cover's matte-satin walnut-desk tone & suppress lower-left directional glare during handoff!
       exactFrontCoverMat.roughness = lerp(0.90, 0.99, deskBlend);
       exactFrontCoverMat.metalness = lerp(0.10, 0.02, deskBlend);
       exactFrontCoverMat.emissiveIntensity = 0.14 * deskBlend;
 
       if (playing && overlayEl) {
-        if (t >= 27.25 && document.body.classList.contains("intro-cg-active")) {
+        if (t >= 25.35 && document.body.classList.contains("intro-cg-active")) {
           document.body.classList.remove("intro-cg-active");
           const skBtn = document.getElementById("btnSkipIntro");
           if (skBtn) skBtn.style.opacity = "0";
@@ -5047,7 +5047,7 @@
       let maxCoverPen = 0, worstCoverPart = "none";
       let minPropFloorClear = 99, lampCot2ClearX = 99;
       let bisectAt50 = null, rightAt45 = null;
-      for (let t = 22.05; t <= 26.40 + 1e-4; t += 0.04) {
+      for (let t = 21.95; t <= 24.65 + 1e-4; t += 0.012) {
         updateAtTime(t);
         const pen = computeMaxCoverPenetration();
         if (pen.maxPen > maxCoverPen) { maxCoverPen = pen.maxPen; worstCoverPart = `${pen.worstPart}@closeU=${liveState.closing.closeU.toFixed(2)}`; }
@@ -5074,10 +5074,10 @@
         if (!bisectAt50 && liveState.closing.closeU >= 0.495) bisectAt50 = { ...liveState.closing };
       }
 
-      // 6. ACT 4->DOM SUB-PIXEL MATCH-CUT ALIGNMENT AUDIT (G6.2 at t = 27.45s!)
+      // 6. ACT 4->DOM SUB-PIXEL MATCH-CUT ALIGNMENT AUDIT (G6.2 at t = 25.50s!)
       cachedDomMatch = null;
       computeDomMatchTarget();
-      updateAtTime(27.45);
+      updateAtTime(25.50);
       const dmAudit = cachedDomMatch || computeDomMatchTarget();
       const topY = BOARD_T * 2 + STACK_H * 1.92;
       const bw = (PAGE_W + 0.08) * bookRoot.scale.x;
@@ -5319,7 +5319,7 @@
         computeDomMatchTarget();
         forcedTime = Number(sec) || 0;
         forcedCamKey = camKey || null;
-        if (forcedTime >= 27.25) document.body.classList.remove("intro-cg-active");
+        if (forcedTime >= 25.35) document.body.classList.remove("intro-cg-active");
         else document.body.classList.add("intro-cg-active");
         overlayEl.style.opacity = "1";
         overlayEl.classList.remove("is-done", "is-fading");

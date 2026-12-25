@@ -1421,7 +1421,7 @@
     currentSpread = target;
     updateBook(true, openingFirst);
     if (openingFirst) spawnPaperFireworks();
-    const settleMs = openingFirst ? 1280 : (closingBack || openingBack) ? 980 : rapid ? 310 : 760;
+    const settleMs = openingFirst ? 1280 : closingBack ? 680 : closingFirst ? 560 : openingBack ? 860 : rapid ? 310 : 760;
     flipTimerA = setTimeout(() => {
       asm.classList.remove("is-turning", "rapid-flip", "opening-cover", "closing-front", "closing-back", "opening-back");
       document.querySelectorAll("#leavesHost .leaf.paper-flex-anim").forEach((l) => l.classList.remove("paper-flex-anim"));

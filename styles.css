@@ -126,9 +126,14 @@ html, body {
 .book-assembly.opening-cover {
   transition: transform 1.28s cubic-bezier(0.22, 0.66, 0.24, 1) !important;
 }
-.book-assembly.closing-back,
+.book-assembly.closing-front {
+  transition: transform 0.54s cubic-bezier(0.22, 0.66, 0.24, 1) !important;
+}
+.book-assembly.closing-back {
+  transition: transform 0.66s cubic-bezier(0.22, 0.66, 0.24, 1) !important;
+}
 .book-assembly.opening-back {
-  transition: transform 0.98s cubic-bezier(0.22, 0.66, 0.24, 1) !important;
+  transition: transform 0.84s cubic-bezier(0.22, 0.66, 0.24, 1) !important;
 }
 .book-assembly input, .book-assembly textarea { user-select: text; -webkit-user-select: text; }
 .book-assembly img { -webkit-user-drag: none; user-drag: none; }
@@ -166,9 +171,16 @@ html, body {
   transition-duration: 1.28s !important;
   transition-timing-function: cubic-bezier(0.22, 0.66, 0.24, 1) !important;
 }
-.book-assembly.closing-back .leaf,
+.book-assembly.closing-front .leaf {
+  transition-duration: 0.54s !important;
+  transition-timing-function: cubic-bezier(0.22, 0.66, 0.24, 1) !important;
+}
+.book-assembly.closing-back .leaf {
+  transition-duration: 0.66s !important;
+  transition-timing-function: cubic-bezier(0.22, 0.66, 0.24, 1) !important;
+}
 .book-assembly.opening-back .leaf {
-  transition-duration: 0.98s !important;
+  transition-duration: 0.84s !important;
   transition-timing-function: cubic-bezier(0.22, 0.66, 0.24, 1) !important;
 }
 .book-assembly.opening-cover .leaf.paper-flex-anim {
