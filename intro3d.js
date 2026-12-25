@@ -1089,7 +1089,7 @@
   }
 
   // PHYSICALLY HINGED KIRIGAMI POP-UP ALPINE COTTAGE — Staggered Front/Back Gables -> Left/Right Walls -> Roofs -> Chimney + Right-Edge Hinged Closing (ZERO sub-page dip!)
-  function createOrigamiCottage(w, h, d, wallMat, roofMat, winMat, doorMat) {
+  function createOrigamiCottage(w, h, d, wallMat, roofMat, winMat, doorMat, trimMat) {
     const grp = new THREE.Group();
     const closeLeanPiv = new THREE.Group();
     closeLeanPiv.position.set(w * 0.5 + 0.068, 0, 0);
@@ -1104,8 +1104,6 @@
     const L_in = Math.hypot(w / 2, roofH);
     const slopeAng = Math.atan2(roofH, w / 2);
     const slopeLen = L_in + overX + 0.016;
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xddd0ba, roughness: 0.90 });
-    const eaveShadMat = new THREE.MeshBasicMaterial({ color: 0x3b2c1c, transparent: true, opacity: 0.36, side: THREE.DoubleSide });
 
     // Flat floor base glued on page
     const floorPad = new THREE.Mesh(new THREE.BoxGeometry(w, t, d), wallMat);
@@ -2646,7 +2644,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "94";
+    const V = "95";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -3691,18 +3689,22 @@
 
     const snowPaperMat   = makeCardstockMat(0xede9e0, 0.93, 0.0, 0x161412, 0.08, true);
     const miniPineMat    = makeCardstockMat(0x5d7453, 0.92, 0.0, 0x0c140a, 0.08, true);
+    const miniPineRMat   = makeCardstockMat(0x5d7453, 0.92, 0.0, 0x0c140a, 0.08, true);
     const trunkFlatMat   = makeCardstockMat(0x7e5332, 0.90, 0.0, 0x160c05, 0.08, false);
+    const trunkRFlatMat  = makeCardstockMat(0x7e5332, 0.90, 0.0, 0x160c05, 0.08, false);
     const reindeerMat    = makeCardstockMat(0xc49a6e, 0.89, 0.0, 0x160e07, 0.08, true);
     const reindeerFlatMat= makeCardstockMat(0xc49a6e, 0.89, 0.0, 0x160e07, 0.08, false);
     const antlerCreamMat = makeCardstockMat(0xb68c5f, 0.89, 0.0, 0x140c06, 0.08, false);
     const darkInkMat     = makeCardstockMat(0x281e18, 0.84);
     const redFlatMat     = makeCardstockMat(0x9c2622, 0.86, 0.0, 0x1c0605, 0.12, false);
+    const giftRedMat     = makeCardstockMat(0x9c2622, 0.86, 0.0, 0x1c0605, 0.12, false);
     const goldCardMat    = makeCardstockMat(0xd6ae54, 0.40, 0.36, 0x422e0a, 0.14, false);
     const creamBoxMat    = makeCardstockMat(0xe5dac4, 0.91, 0.0, 0x18120a, 0.08, false);
     const slateBoxMat    = makeCardstockMat(0x2f495c, 0.89, 0.0, 0x0a121a, 0.08, false);
     const pineRibbonMat  = makeCardstockMat(0x325239, 0.89, 0.0, 0x0a140c, 0.08, false);
     const cottageWallMat = makeCardstockMat(0xdbcbb0, 0.92, 0.0, 0x1e1409, 0.12, false);
     const cottageRoofMat = makeCardstockMat(0xece0ca, 0.92, 0.0, 0x1e140a, 0.12, false);
+    const cotTrimMat     = new THREE.MeshStandardMaterial({ color: 0xddd0ba, roughness: 0.90 });
 
     const creaseLineMat  = new THREE.LineBasicMaterial({ color: 0x243b26, transparent: true, opacity: 0.04 });
     const snowEdgeMat    = new THREE.LineBasicMaterial({ color: 0xbfb3a0, transparent: true, opacity: 0.20 });
@@ -3774,11 +3776,11 @@
     leftPopGrp.add(reindeerGrp);
 
     // --- D. COMPACT 4-TIER 12-PLEAT STACKED MINI ORIGAMI PINE TREES (with 1-call Act 3 static merged tier LOD!) ---
-    function createMiniOrigamiTree(scale, x, z, parentGrp, isLeftPage = false) {
+    function createMiniOrigamiTree(scale, x, z, parentGrp, isLeftPage = false, pineM = miniPineMat, trkM = trunkFlatMat) {
       const g = new THREE.Group();
       const archLift = pageArchY(x, 1) - (BOARD_T + STACK_H * 0.78);
       g.position.set(x, isLeftPage ? archLift : pageArchY(x, 1), z);
-      const trk = new THREE.Mesh(new THREE.CylinderGeometry(0.065 * scale, 0.10 * scale, 0.26 * scale, 8), trunkFlatMat);
+      const trk = new THREE.Mesh(new THREE.CylinderGeometry(0.065 * scale, 0.10 * scale, 0.26 * scale, 8), trkM);
       trk.position.y = 0.13 * scale; g.add(trk);
       const animTiersGrp = new THREE.Group();
       g.add(animTiersGrp);
@@ -3791,7 +3793,7 @@
       ].map((c, idx) => {
         const tier = createPleatedOrigamiTier(
           { points: 12, rOut: c.rOut, rIn: c.rIn, h: c.h, apexR: 0.014, aoApex: idx < 3 ? [0.28, 0.32, 0.28] : [0.80, 0.84, 0.80], aoMid: idx < 3 ? [0.48, 0.52, 0.48] : [0.94, 0.96, 0.92] },
-          miniPineMat, creaseLineMat
+          pineM, creaseLineMat
         );
         tier.group.position.y = c.y;
         animTiersGrp.add(tier.group);
@@ -3800,7 +3802,7 @@
         staticTierGeos.push(cg);
         return { ...tier, yBase: c.y };
       });
-      const staticTiersMesh = new THREE.Mesh(mergeBufferGeos(staticTierGeos), miniPineMat);
+      const staticTiersMesh = new THREE.Mesh(mergeBufferGeos(staticTierGeos), pineM);
       staticTiersMesh.castShadow = true; staticTiersMesh.receiveShadow = true;
       staticTiersMesh.visible = false;
       g.add(staticTiersMesh);
@@ -3808,11 +3810,11 @@
       parentGrp.add(g);
       return { group: g, trk, tiers: tList, animTiersGrp, staticTiersMesh, x, z, archLift, isLeftPage };
     }
-    const miniTreeLeft = createMiniOrigamiTree(0.94, -3.00, -0.98, leftPopGrp, true);
-    const miniTreeRight = createMiniOrigamiTree(0.72, 2.04, -1.36, dioramaGrp, false);
+    const miniTreeLeft = createMiniOrigamiTree(0.94, -3.00, -0.98, leftPopGrp, true, miniPineMat, trunkFlatMat);
+    const miniTreeRight = createMiniOrigamiTree(0.72, 2.04, -1.36, dioramaGrp, false, miniPineRMat, trunkRFlatMat);
 
     // --- E. RIGHT FOREGROUND: 3 HINGED ORIGAMI GIFT BOXES ---
-    const gift1 = createHingedOrigamiGiftBox(0.39, 0.36, 0.39, redFlatMat, goldCardMat);
+    const gift1 = createHingedOrigamiGiftBox(0.39, 0.36, 0.39, giftRedMat, goldCardMat);
     gift1.group.position.set(1.36, pageArchY(1.36, 1), 1.54);
     gift1.group.rotation.y = -0.34;
     dioramaGrp.add(gift1.group);
@@ -3828,13 +3830,13 @@
     dioramaGrp.add(gift3.group);
 
     // --- F. RIGHT MID-REAR: 2 HINGED KIRIGAMI ALPINE COTTAGES (spaced cleanly clear of streetlamp during Act 4 close!) ---
-    const cot1Obj = createOrigamiCottage(0.50, 0.44, 0.46, cottageWallMat, cottageRoofMat, winGlowMat, doorGlowMat);
+    const cot1Obj = createOrigamiCottage(0.50, 0.44, 0.46, cottageWallMat, cottageRoofMat, winGlowMat, doorGlowMat, cotTrimMat);
     const cot1 = cot1Obj.group;
     cot1.position.set(1.44, pageArchY(1.44, 1), -0.82);
     cot1.rotation.y = -0.14;
     dioramaGrp.add(cot1);
 
-    const cot2Obj = createOrigamiCottage(0.48, 0.41, 0.44, cottageWallMat, cottageRoofMat, winGlowMat, doorGlowMat);
+    const cot2Obj = createOrigamiCottage(0.48, 0.41, 0.44, cottageWallMat, cottageRoofMat, winGlowMat, doorGlowMat, cotTrimMat);
     const cot2 = cot2Obj.group;
     cot2.position.set(2.10, pageArchY(2.10, 1), -0.26);
     cot2.rotation.y = -0.22;
@@ -3903,6 +3905,26 @@
     lampPool.rotation.z = pageTiltZ(2.30);
     lampPool.position.set(2.30, pageArchY(2.30, 1) + 0.008, 0.38);
     dioramaGrp.add(lampPool);
+
+    // Smooth flat-on-paper materialization fade helper (ZERO transparency while standing up — switches cleanly to solid opaque at alpha >= 0.995!)
+    const plinthFadeMats = [snowPaperMat];
+    const leftFadeMats   = [miniPineMat, trunkFlatMat, reindeerMat, reindeerFlatMat, antlerCreamMat, darkInkMat, redFlatMat];
+    const giftFadeMats   = [giftRedMat, goldCardMat, creamBoxMat, slateBoxMat, pineRibbonMat];
+    const cotFadeMats    = [cottageWallMat, cottageRoofMat, cotTrimMat, winGlowMat, doorGlowMat, miniPineRMat, trunkRFlatMat];
+    const lampFadeMats   = [bronzeMat, brassAccentMat, lampGlassMat];
+    function applyFlatFade(mats, alpha) {
+      const a = clamp01(alpha);
+      const wantTrans = a < 0.995;
+      for (let i = 0; i < mats.length; i++) {
+        const m = mats[i];
+        if (m.transparent !== wantTrans) {
+          m.transparent = wantTrans;
+          m.needsUpdate = true;
+        }
+        m.opacity = wantTrans ? a : 1.0;
+        m.depthWrite = a >= 0.85;
+      }
+    }
 
     // ====== CAMERA-FOLLOWING GUIDING MAGIC WISP & COMPACT COMET TRAIL (ACT 2 ONLY!) ======
     const wispCore = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -4470,14 +4492,17 @@
       frontCoverPivot.position.y = coverPivotY;
       frontBoard.castShadow = closeU > 0.01;
 
-      // -- A. SIMULTANEOUS SOFT HARMONIC CONJURING (9.6s -> 14.4s): Magical Tree + All Origami Props Rise Together! --
+      // -- A. FLAT-ON-PAPER SOFT FADE-IN -> 100% SOLID UPRIGHT RISE (ZERO SUDDEN POP-IN!) --
+      const plinthFadeU = smoothstep(9.25, 9.75, t);
       const plinthOpenU = smoothstep(9.6, 11.8, t);
+      applyFlatFade(plinthFadeMats, plinthFadeU);
+      snowEdgeMat.opacity = 0.20 * plinthFadeU;
       plinthObj.updateFold(plinthOpenU);
       plinthObj.setBisectClose(closeU);
-      plinthGrp.visible = plinthOpenU > 0.004 && closeU < 0.86;
+      plinthGrp.visible = plinthFadeU > 0.004 && closeU < 0.86;
       plinthGrp.position.y = Math.max(lerp(plinthBaseY, rightStackTopY + 0.004, smoothstep(0.0, 0.45, closeU)), rightStackTopY + 0.002);
       plinthAO.visible  = plinthGrp.visible;
-      plinthAO.material.opacity = 0.88 * clamp01(plinthOpenU) * (1.0 - smoothstep(0.05, 0.65, closeU));
+      plinthAO.material.opacity = 0.88 * plinthFadeU * (1.0 - smoothstep(0.05, 0.65, closeU));
 
       const treeFormU     = smoothstep(9.6, 13.8, t);
       const treeDisperseU = smoothstep(16.8, 21.0, t);
@@ -4487,10 +4512,12 @@
                              warmBounce.intensity + hearthLight.intensity + hearthLowLight.intensity + draftRakeLight.intensity;
       const treeLightShare = treeStats.totalTreeLight / Math.max(1e-5, treeStats.totalTreeLight + totalRoomLight);
 
-      // -- B. LEFT MEADOW (10.1s -> 13.4s): Soft simultaneous rise with magical tree! --
+      // -- B. LEFT MEADOW: Flat fade-in on paper (9.55->10.15s) -> 100% solid upright rise (10.10->13.40s)! --
+      const leftFadeU = smoothstep(9.55, 10.15, t);
+      applyFlatFade(leftFadeMats, leftFadeU);
       const leftPineOpenU = smoothstep(10.1, 12.8, t);
       const leftPineU = leftPineOpenU * leftCloseFold;
-      miniTreeLeft.group.visible = leftPineOpenU > 0.004 && leftInsideVis;
+      miniTreeLeft.group.visible = leftFadeU > 0.004 && leftInsideVis;
       const lpStatic = leftPineU >= 0.999 && closeU <= 0.001;
       miniTreeLeft.staticTiersMesh.visible = lpStatic;
       miniTreeLeft.animTiersGrp.visible = !lpStatic;
@@ -4508,7 +4535,7 @@
 
       const reinOpenU = smoothstep(10.2, 13.4, t);
       const reinU = reinOpenU * leftCloseFold;
-      reindeerGrp.visible = reinOpenU > 0.004 && leftInsideVis;
+      reindeerGrp.visible = leftFadeU > 0.004 && leftInsideVis;
       reindeerGrp.scale.setScalar(REIN_SCALE);
       reindeerGrp.position.y = REIN_ARCH_LIFT * openFactor + 0.004;
       reindeerObj.updateFold(reinU, t - HERO_DARK_TIME);
@@ -4516,27 +4543,31 @@
       reindeerHoofAOs.forEach((ao) => { ao.material.opacity = 0.86 * hoofAOFade; });
       reindeerBodyAO.material.opacity = 0.42 * hoofAOFade;
 
-      // -- C. RIGHT GIFT SQUARE (10.3s -> 13.5s) — SOFT HARMONIC BLOOM + ZERO FLOOR SINKING! --
+      // -- C. RIGHT GIFT SQUARE: Flat fade-in on paper (9.70->10.30s) -> 100% solid upright rise (10.30->13.50s)! --
+      const giftFadeU = smoothstep(9.70, 10.30, t);
+      applyFlatFade(giftFadeMats, giftFadeU);
       const giftOpens = [];
       [gift1, gift2, gift3].forEach((gf, idx) => {
         const t0 = 10.3 + idx * 0.25;
         const gOpenU = smoothstep(t0, t0 + 2.40, t);
         giftOpens.push(gOpenU);
-        gf.group.visible = gOpenU > 0.004 && underCoverVis;
+        gf.group.visible = giftFadeU > 0.004 && underCoverVis;
         gf.updateFold(gOpenU);
         gf.setCloseLean(closeU);
         gf.group.position.y = propFloorY(gf.group.position.x);
       });
-      rightPageAOMesh.visible = giftOpens[0] > 0.15 && closeU < 0.72;
-      rightPageAOMesh.material.opacity = 0.80 * smoothstep(10.8, 13.4, t) * (1.0 - smoothstep(0.08, 0.65, closeU));
+      rightPageAOMesh.visible = giftFadeU > 0.15 && closeU < 0.72;
+      rightPageAOMesh.material.opacity = 0.80 * smoothstep(10.2, 13.4, t) * (1.0 - smoothstep(0.08, 0.65, closeU));
 
-      // -- D. RIGHT ALPINE COTTAGES, MINI PINE & CAST-BRONZE STREETLAMP (10.6s -> 13.9s) --
+      // -- D. RIGHT ALPINE COTTAGES, MINI PINE & CAST-BRONZE STREETLAMP: Flat fade-in -> 100% solid upright rise! --
+      const cotFadeU = smoothstep(10.00, 10.60, t);
+      applyFlatFade(cotFadeMats, cotFadeU);
       const cotOpens = [];
       [cot1Obj, cot2Obj].forEach((co, idx) => {
         const t0 = 10.6 + idx * 0.28;
         const cOpenU = smoothstep(t0, t0 + 2.45, t);
         cotOpens.push(cOpenU);
-        co.group.visible = cOpenU > 0.004 && underCoverVis;
+        co.group.visible = cotFadeU > 0.004 && underCoverVis;
         co.updateFold(cOpenU);
         co.setCloseLean(closeU);
         co.group.position.y = propFloorY(co.group.position.x);
@@ -4547,7 +4578,7 @@
 
       const rightPineOpenU = smoothstep(10.7, 13.3, t);
       const rightPineU = rightPineOpenU * (1.0 - smoothstep(0.08, 0.74, closeU));
-      miniTreeRight.group.visible = rightPineOpenU > 0.004 && underCoverVis;
+      miniTreeRight.group.visible = cotFadeU > 0.004 && underCoverVis;
       const rpStatic = rightPineU >= 0.999 && closeU <= 0.001;
       miniTreeRight.staticTiersMesh.visible = rpStatic;
       miniTreeRight.animTiersGrp.visible = !rpStatic;
@@ -4563,8 +4594,10 @@
       }
       miniTreeRight.group.position.y = propFloorY(miniTreeRight.x);
 
+      const lampFadeU = smoothstep(10.30, 10.90, t);
+      applyFlatFade(lampFadeMats, lampFadeU);
       const lampOpenU = smoothstep(10.9, 13.8, t);
-      streetlamp.group.visible = lampOpenU > 0.004 && underCoverVis;
+      streetlamp.group.visible = lampFadeU > 0.004 && underCoverVis;
       streetlamp.updateFold(lampOpenU);
       streetlamp.setCloseLean(closeU);
       streetlamp.group.position.y = propFloorY(streetlamp.group.position.x);
