@@ -2796,44 +2796,232 @@ body.intro-cg-active .desk-turn.next {
   transform: translateY(-1px);
 }
 
-/* ============ MOBILE LITE GPU-DIET MODE (ZERO PINCH-ZOOM CRASH, ZERO INTRO, ZERO LAG) ============ */
+/* ============ MOBILE SINGLE-PAGE FLAT-2D READER (LIGHT DESK, ZERO 3D/ZOOM CRASH!) ============ */
+.mob-topnav { display: none; }
+
 body.is-mobile-lite {
-  background-image:
-    radial-gradient(ellipse 84% 72% at 50% 42%, #3a2617 0%, #24170e 58%, #120b06 100%) !important;
+  --font-hand: "KaiTi", "STKaiti", cursive, sans-serif;
+  background-color: #dfd0ba !important;
+  background-image: radial-gradient(ellipse 88% 72% at 50% 34%, #f2e8d6 0%, #e1d2bc 54%, #ccb696 100%) !important;
   background-attachment: scroll !important;
 }
+body.is-mobile-lite .mob-topnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin-bottom: 12px;
+  z-index: 20;
+}
+.mob-tab {
+  appearance: none;
+  border: 1px solid rgba(112, 82, 52, 0.3);
+  background: #fbf4e6;
+  color: #463222;
+  font-family: var(--font-title);
+  font-size: 13.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(72, 48, 24, 0.12);
+  white-space: nowrap;
+}
+.mob-tab.active {
+  background: var(--crimson);
+  color: #fff8ea;
+  border-color: var(--crimson);
+}
+.mob-tab.is-dir {
+  background: #234232;
+  color: #f6e1a4;
+  border-color: #234232;
+}
+
+/* Strip EVERY iOS WebKit pinch-zoom crash trigger: NO perspective, NO preserve-3d, NO backface split, NO feTurbulence, NO huge seamless paper bitmap! */
 body.is-mobile-lite .desk-snow,
 body.is-mobile-lite .intro-overlay,
 body.is-mobile-lite #btnReplayIntro,
 body.is-mobile-lite .cover-sheen,
 body.is-mobile-lite .foil-glint,
-body.is-mobile-lite .stage-fx {
+body.is-mobile-lite .stage-fx,
+body.is-mobile-lite .stage-patina,
+body.is-mobile-lite .stage-layer.is-lamp-glow,
+body.is-mobile-lite .book-shadow,
+body.is-mobile-lite .board-back,
+body.is-mobile-lite .paper-stack,
+body.is-mobile-lite .spine-ridge,
+body.is-mobile-lite .spine-stitch,
+body.is-mobile-lite .ribbon-rack,
+body.is-mobile-lite .index-tabs,
+body.is-mobile-lite .board-edge {
   display: none !important;
-}
-body.is-mobile-lite .book-assembly {
-  touch-action: pan-x pan-y pinch-zoom !important;
-}
-body.is-mobile-lite .table-stage {
-  overflow: visible !important;
 }
 body.is-mobile-lite .pano-scene:not(.active) {
   display: none !important;
 }
-body.is-mobile-lite .book-tilt,
-body.is-mobile-lite .book-assembly,
-body.is-mobile-lite .book-world,
-body.is-mobile-lite .leaf,
-body.is-mobile-lite .stage-item,
-body.is-mobile-lite .stage-prop,
-body.is-mobile-lite .stage-decor,
-body.is-mobile-lite .stage-layer {
-  will-change: auto !important;
-}
 body.is-mobile-lite *,
 body.is-mobile-lite *::before,
 body.is-mobile-lite *::after {
+  transform-style: flat !important;
+  backface-visibility: visible !important;
+  -webkit-backface-visibility: visible !important;
+  will-change: auto !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.is-mobile-lite .table-stage {
+  padding: 16px 0 76px !important;
+  min-height: 100dvh;
+  overflow: visible !important;
+  justify-content: center;
+}
+body.is-mobile-lite .book-world {
+  perspective: none !important;
+  width: 440px !important;
+  height: 530px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 10px;
+  position: relative;
+  transform-origin: top center !important;
+  transform: scale(var(--book-fit-scale, 0.83)) !important;
+  margin-bottom: var(--mob-neg-mb, 0px);
+  box-shadow: 0 14px 32px rgba(72, 48, 24, 0.22), 0 2px 6px rgba(72, 48, 24, 0.14);
+  background: var(--paper);
+}
+body.is-mobile-lite .book-tilt {
+  transform: none !important;
+  width: 440px !important;
+  height: 530px !important;
+}
+body.is-mobile-lite .book-assembly {
+  width: 880px !important;
+  height: 530px !important;
+  position: relative !important;
+  transition: transform 0.34s cubic-bezier(0.24, 0.72, 0.28, 1) !important;
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+body.is-mobile-lite .leaves-host {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 880px !important;
+  height: 530px !important;
+}
+body.is-mobile-lite .leaf {
+  position: absolute !important;
+  top: 0 !important;
+  width: 440px !important;
+  height: 530px !important;
+  transform: none !important;
+  transition: none !important;
+  z-index: 2 !important;
+}
+body.is-mobile-lite .face {
+  position: absolute !important;
+  inset: 0 !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  background-image: radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.45), rgba(196, 168, 128, 0.12)) !important;
+}
+body.is-mobile-lite .face.kraft-grid {
+  background-color: #f2e6cf !important;
+  background-image:
+    linear-gradient(to right, rgba(164, 134, 100, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(164, 134, 100, 0.14) 1px, transparent 1px) !important;
+  background-size: 26px 26px, 26px 26px !important;
+}
+body.is-mobile-lite .face.cover-front {
+  background-color: #163022 !important;
+  background-image: url("./assets/covers/cover_emerald_leather.jpg?v=67") !important;
+  background-size: cover !important;
+  border-radius: 0 !important;
+}
+body.is-mobile-lite .face.cover-back {
+  background-color: #461d22 !important;
+  background-image: url("./assets/covers/cover_burgundy_leather.jpg?v=67") !important;
+  background-size: cover !important;
+  border-radius: 0 !important;
+}
+body.is-mobile-lite .face.printed-stage {
+  background-repeat: no-repeat !important;
+  background-size: 200% 100% !important;
+}
+body.is-mobile-lite .gm-host {
+  transform: none !important;
+  background-image: none !important;
+  background-color: #f3e8d2 !important;
+}
+body.is-mobile-lite .leaf.cover-leaf-front,
+body.is-mobile-lite .leaf.cover-leaf-back {
+  transform-style: flat !important;
+  transform: none !important;
+}
+body.is-mobile-lite .itab,
+body.is-mobile-lite .paper-edge,
+body.is-mobile-lite .ticket-slip,
+body.is-mobile-lite .postcard,
+body.is-mobile-lite .parchment-mat {
+  background-image: none !important;
+  background-color: #fbf4e6 !important;
+}
+body.is-mobile-lite .pano-theater {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 880px !important;
+  height: 530px !important;
+  transform: none !important;
+  z-index: 20 !important;
+}
+body.is-mobile-lite .pano-scene.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+body.is-mobile-lite .stage-layer {
+  transform: none !important;
+  opacity: 1 !important;
+}
+body.is-mobile-lite .stage-wing {
+  transform: none !important;
+  opacity: 0.98 !important;
+}
+body.is-mobile-lite .stage-prop {
+  transform: none !important;
+  opacity: 1 !important;
+  translate: -50% 0 !important;
+}
+body.is-mobile-lite .pano-scene.active .stage-item {
+  transform: rotate(var(--rot, 0deg)) !important;
+  translate: -50% 0 !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+body.is-mobile-lite .pano-scene.active .stage-decor.is-ground,
+body.is-mobile-lite .pano-scene.active .stage-decor.is-hang {
+  transform: none !important;
+  translate: -50% 0 !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+body.is-mobile-lite .whisper-note {
+  transform: translate(-50%, -50%) rotate(var(--nrot, -2deg)) !important;
+}
+body.is-mobile-lite .pano-labels {
+  transform: none !important;
+}
+body.is-mobile-lite .p-tag {
+  transform: translateX(-50%) rotate(var(--trot, -0.75deg)) !important;
+}
+body.is-mobile-lite .rpg-standee {
+  transform: translate(-50%, -86%) !important;
+}
+body.is-mobile-lite .rpg-pawns,
+body.is-mobile-lite .rpg-badges {
+  transform: none !important;
+}
+body.is-mobile-lite .rpg-ferry {
+  transform: translate(-50%, -50%) !important;
 }
 body.is-mobile-lite .stage-layer,
 body.is-mobile-lite .stage-wing,
@@ -2851,12 +3039,10 @@ body.is-mobile-lite .sheet-doodle img,
 body.is-mobile-lite .p-tag,
 body.is-mobile-lite .rpg-tag,
 body.is-mobile-lite .stage-decor.is-lit,
-body.is-mobile-lite .stage-decor.is-lit .lamp-halo {
+body.is-mobile-lite .stage-decor.is-lit .lamp-halo,
+body.is-mobile-lite .whisper-note.scrap-hand {
   filter: none !important;
   mix-blend-mode: normal !important;
-}
-body.is-mobile-lite .stage-layer.is-lamp-glow {
-  display: none !important;
 }
 body.is-mobile-lite .stage-decor-inner,
 body.is-mobile-lite .edison-halo,
@@ -2864,6 +3050,18 @@ body.is-mobile-lite .rpg-ferry,
 body.is-mobile-lite .rpg-dash,
 body.is-mobile-lite .fx-train-car {
   animation: none !important;
+}
+/* Warm light-desk contrast for bottom controls on mobile */
+body.is-mobile-lite .desk-turn,
+body.is-mobile-lite .desk-footer {
+  background: rgba(251, 244, 230, 0.92) !important;
+  color: #3c2c20 !important;
+  border: 1px solid rgba(112, 82, 52, 0.28) !important;
+  box-shadow: 0 4px 12px rgba(72, 48, 24, 0.16) !important;
+}
+body.is-mobile-lite .df-folio,
+body.is-mobile-lite .df-icon {
+  color: #3c2c20 !important;
 }
 
 /* ============ MOBILE & NARROW VIEWPORT CLEAN AUTO-FIT ============ */

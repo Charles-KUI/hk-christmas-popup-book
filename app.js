@@ -9,6 +9,7 @@
   window.__HK_MOBILE_LITE = IS_MOBILE_LITE;
   if (IS_MOBILE_LITE && document.body) document.body.classList.add("is-mobile-lite");
   let pickedIds = new Set();
+  let mobileSide = "L"; // "L" (left half) or "R" (right half) for single-page mobile reader!
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) pickedIds = new Set(saved);
@@ -1277,6 +1278,7 @@
         });
       }
       leaf.addEventListener("click", (e) => {
+        if (IS_MOBILE_LITE) return;
         if (performance.now() < suppressClickUntil) return;
         if (e.target.closest("button, input, label, a, .library-card, .wax-row, .stage-item, .p-tag")) return;
         if (leaf.classList.contains("flipped")) { if (currentSpread === idx + 1) goSpread(idx); }
@@ -1287,8 +1289,8 @@
 
     buildPanoScenes();
 
+    document.getElementById("indexTabs").innerHTML = "";
     const tabs = document.getElementById("indexTabs");
-    tabs.innerHTML = "";
     INDEX_TABS.forEach((tb) => {
       const b = document.createElement("button");
       b.className = `itab ${tb.cls}`;
@@ -1298,6 +1300,26 @@
       b.addEventListener("click", (e) => { e.stopPropagation(); goSpread(tb.spread); });
       tabs.appendChild(b);
     });
+    const mobNav = document.getElementById("mobTopnav");
+    if (mobNav) {
+      mobNav.innerHTML = "";
+      const dirBtn = document.createElement("button");
+      dirBtn.className = "mob-tab is-dir";
+      dirBtn.type = "button";
+      dirBtn.textContent = "目录";
+      dirBtn.dataset.spread = "1";
+      dirBtn.addEventListener("click", (e) => { e.stopPropagation(); goSpread(1, "L"); });
+      mobNav.appendChild(dirBtn);
+      INDEX_TABS.forEach((tb) => {
+        const b = document.createElement("button");
+        b.className = "mob-tab";
+        b.type = "button";
+        b.textContent = tb.label;
+        b.dataset.spread = String(tb.spread);
+        b.addEventListener("click", (e) => { e.stopPropagation(); goSpread(tb.spread, "L"); });
+        mobNav.appendChild(b);
+      });
+    }
 
     document.getElementById("btnSound").innerHTML = IC.sound;
     const bm = document.getElementById("btnMusic");
@@ -1307,7 +1329,8 @@
     window.__hkPickedIds = () => [...pickedIds];
     window.__hkTogglePick = (id) => togglePick(id);
     window.__hkItemById = (id) => itemById[id] || null;
-    window.__hkGoSpread = (sp) => goSpread(sp);
+    window.__hkGoSpread = (sp, side = "L") => goSpread(sp, side);
+    window.__hkStepMobile = (d) => stepMobilePage(d);
     window.__hkGoToItem = (id) => {
       const sp = itemSpreadMap[id];
       if (typeof sp === "number") goSpread(sp);
@@ -1330,6 +1353,13 @@
     if (!bw) return;
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
+    if (IS_MOBILE_LITE) {
+      const scale = Math.max(0.45, Math.min((vw - 24) / 440, (vh - 182) / 530, 1.0));
+      bw.style.setProperty("--book-fit-scale", scale.toFixed(4));
+      bw.style.setProperty("--book-fit-x", "0px");
+      bw.style.setProperty("--mob-neg-mb", `${((scale - 1) * 530).toFixed(1)}px`);
+      return;
+    }
     if (vw >= 1020 && vh >= 660) {
       bw.style.setProperty("--book-fit-scale", "1");
       bw.style.setProperty("--book-fit-x", "0px");
@@ -1352,7 +1382,39 @@
     bw.style.setProperty("--book-fit-x", `${fitX.toFixed(1)}px`);
   }
 
+  function stepMobilePage(delta) {
+    if (delta > 0) {
+      if (currentSpread === 0) { mobileSide = "L"; goSpread(1, "L"); }
+      else if (currentSpread >= TOTAL_LEAVES) return;
+      else if (mobileSide === "L") { mobileSide = "R"; updateBook(true, false); }
+      else { mobileSide = "L"; goSpread(currentSpread + 1, "L"); }
+    } else if (delta < 0) {
+      if (currentSpread <= 0) return;
+      else if (currentSpread === TOTAL_LEAVES) { mobileSide = "R"; goSpread(TOTAL_LEAVES - 1, "R"); }
+      else if (mobileSide === "R") { mobileSide = "L"; updateBook(true, false); }
+      else if (currentSpread === 1) { mobileSide = "L"; goSpread(0, "L"); }
+      else { mobileSide = "R"; goSpread(currentSpread - 1, "R"); }
+    }
+  }
+
   function hydrateNearbySpreads(center) {
+    if (IS_MOBILE_LITE) {
+      const lLeaf = center > 0 ? document.querySelector(`#leavesHost .leaf[data-idx="${center - 1}"]`) : null;
+      const rLeaf = center < TOTAL_LEAVES ? document.querySelector(`#leavesHost .leaf[data-idx="${center}"]`) : null;
+      [lLeaf, rLeaf].forEach((lf) => {
+        if (!lf) return;
+        lf.querySelectorAll("[data-bg]").forEach((el) => {
+          if (!el.style.backgroundImage) el.style.backgroundImage = `url("${el.dataset.bg}")`;
+        });
+      });
+      const sc = document.querySelector(`#panoTheater .pano-scene[data-spread="${center}"]`);
+      if (sc) {
+        sc.querySelectorAll("img[data-src]").forEach((img) => {
+          if (!img.getAttribute("src")) img.src = img.dataset.src;
+        });
+      }
+      return;
+    }
     const lo = Math.max(0, center - 1);
     const hi = Math.min(TOTAL_LEAVES, center + 1);
     for (let idx = lo; idx <= hi; idx++) {
@@ -1368,27 +1430,6 @@
           if (!img.getAttribute("src")) img.src = img.dataset.src;
         });
       }
-    }
-    if (IS_MOBILE_LITE) {
-      // Evict far-away leaves & images on mobile so RAM + zoom GPU tiles stay minimal across all 18 spreads!
-      document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
-        const idx = Number(leaf.dataset.idx);
-        const far = Math.abs(idx - center) > 2;
-        leaf.style.display = far ? "none" : "";
-        if (far) {
-          leaf.querySelectorAll("[data-bg]").forEach((el) => {
-            if (el.style.backgroundImage) el.style.backgroundImage = "";
-          });
-        }
-      });
-      document.querySelectorAll("#panoTheater .pano-scene").forEach((sc) => {
-        const sp = Number(sc.dataset.spread);
-        if (Math.abs(sp - center) > 2) {
-          sc.querySelectorAll("img[data-src]").forEach((img) => {
-            if (img.getAttribute("src")) img.removeAttribute("src");
-          });
-        }
-      });
     }
   }
 
@@ -1406,14 +1447,52 @@
       }
     }
 
-    document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
-      const idx = Number(leaf.dataset.idx);
-      const flipped = idx < currentSpread;
-      leaf.classList.toggle("flipped", flipped);
-      leaf.style.zIndex = flipped ? idx + 1 : TOTAL_LEAVES - idx;
-      leaf.querySelector(".face-front").classList.toggle("is-open", !flipped && idx === currentSpread);
-      leaf.querySelector(".face-back").classList.toggle("is-open", flipped && idx === currentSpread - 1);
-    });
+    if (IS_MOBILE_LITE) {
+      // Strictly keep ONLY current spread leaves in DOM; evict all others for zero zoom-crash memory!
+      const isClosed = currentSpread === 0 || currentSpread === TOTAL_LEAVES;
+      document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
+        const idx = Number(leaf.dataset.idx);
+        const fFront = leaf.querySelector(".face-front");
+        const fBack = leaf.querySelector(".face-back");
+        if (currentSpread === 0 && idx === 0) {
+          leaf.style.display = "block"; leaf.style.left = "0px";
+          fFront.style.display = "flex"; fFront.classList.add("is-open");
+          fBack.style.display = "none"; fBack.classList.remove("is-open");
+        } else if (currentSpread === TOTAL_LEAVES && idx === TOTAL_LEAVES - 1) {
+          leaf.style.display = "block"; leaf.style.left = "0px";
+          fBack.style.display = "flex"; fBack.classList.add("is-open");
+          fFront.style.display = "none"; fFront.classList.remove("is-open");
+        } else if (!isClosed && idx === currentSpread - 1) {
+          leaf.style.display = "block"; leaf.style.left = "0px";
+          fBack.style.display = "flex"; fBack.classList.add("is-open");
+          fFront.style.display = "none"; fFront.classList.remove("is-open");
+        } else if (!isClosed && idx === currentSpread) {
+          leaf.style.display = "block"; leaf.style.left = "440px";
+          fFront.style.display = "flex"; fFront.classList.add("is-open");
+          fBack.style.display = "none"; fBack.classList.remove("is-open");
+        } else {
+          leaf.style.display = "none";
+          fFront.classList.remove("is-open"); fBack.classList.remove("is-open");
+          leaf.querySelectorAll("[data-bg]").forEach((el) => { if (el.style.backgroundImage) el.style.backgroundImage = ""; });
+        }
+      });
+      document.querySelectorAll("#panoTheater .pano-scene").forEach((sc) => {
+        const sp = Number(sc.dataset.spread);
+        if (sp !== currentSpread) {
+          sc.querySelectorAll("img[data-src]").forEach((img) => { if (img.getAttribute("src")) img.removeAttribute("src"); });
+        }
+      });
+      asm.style.transform = (!isClosed && mobileSide === "R") ? "translateX(-440px)" : "translateX(0px)";
+    } else {
+      document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
+        const idx = Number(leaf.dataset.idx);
+        const flipped = idx < currentSpread;
+        leaf.classList.toggle("flipped", flipped);
+        leaf.style.zIndex = flipped ? idx + 1 : TOTAL_LEAVES - idx;
+        leaf.querySelector(".face-front").classList.toggle("is-open", !flipped && idx === currentSpread);
+        leaf.querySelector(".face-back").classList.toggle("is-open", flipped && idx === currentSpread - 1);
+      });
+    }
 
     document.querySelectorAll("#panoTheater .pano-scene").forEach((sc) => {
       sc.classList.toggle("active", Number(sc.dataset.spread) === currentSpread);
@@ -1422,7 +1501,11 @@
     // Tilt is smoothly interpolated by initParallax() rAF lerp (zero snap jumps!)
 
     const fEl = document.getElementById("deskFolio");
-    fEl.textContent = currentSpread === 0 ? "封面" : currentSpread === TOTAL_LEAVES ? "封底" : `${currentSpread} / ${TOTAL_LEAVES - 1}`;
+    if (IS_MOBILE_LITE) {
+      fEl.textContent = currentSpread === 0 ? "封面" : currentSpread === TOTAL_LEAVES ? "封底" : `${(currentSpread - 1) * 2 + (mobileSide === "L" ? 1 : 2)} / ${(TOTAL_LEAVES - 1) * 2}`;
+    } else {
+      fEl.textContent = currentSpread === 0 ? "封面" : currentSpread === TOTAL_LEAVES ? "封底" : `${currentSpread} / ${TOTAL_LEAVES - 1}`;
+    }
     document.getElementById("btnPrev").disabled = currentSpread === 0;
     document.getElementById("btnNext").disabled = currentSpread === TOTAL_LEAVES;
 
@@ -1431,13 +1514,25 @@
     document.querySelectorAll("#indexTabs .itab").forEach((el) => {
       el.classList.toggle("active", Number(el.dataset.spread) === activeTab && currentSpread > 0 && currentSpread < TOTAL_LEAVES);
     });
+    document.querySelectorAll("#mobTopnav .mob-tab").forEach((el) => {
+      const sp = Number(el.dataset.spread);
+      const isActive = (sp === 1 && currentSpread === 1) || (sp > 1 && sp === activeTab && currentSpread >= sp && currentSpread < TOTAL_LEAVES);
+      el.classList.toggle("active", isActive);
+    });
     if (snd) playFlipSound(currentSpread, document.getElementById("bookAssembly")?.classList.contains("rapid-flip"), fromCover);
   }
 
   let flipTimerA = null;
   let lastFlipAt = 0;
-  function goSpread(n) {
+  function goSpread(n, side = "L") {
     const target = Math.max(0, Math.min(TOTAL_LEAVES, n));
+    if (IS_MOBILE_LITE) {
+      mobileSide = (target === 0 || target === TOTAL_LEAVES) ? "L" : side;
+      if (target === currentSpread) { updateBook(true, false); return; }
+      currentSpread = target;
+      updateBook(true, false);
+      return;
+    }
     if (target === currentSpread) return;
     const prev = currentSpread;
     const asm = document.getElementById("bookAssembly");
@@ -1695,8 +1790,8 @@
   function bindEvents() {
     document.getElementById("ribLookup")?.addEventListener("click", (e) => { e.stopPropagation(); goSpread(1); });
 
-    document.getElementById("btnPrev").addEventListener("click", () => goSpread(currentSpread - 1));
-    document.getElementById("btnNext").addEventListener("click", () => goSpread(currentSpread + 1));
+    document.getElementById("btnPrev").addEventListener("click", () => IS_MOBILE_LITE ? stepMobilePage(-1) : goSpread(currentSpread - 1));
+    document.getElementById("btnNext").addEventListener("click", () => IS_MOBILE_LITE ? stepMobilePage(1) : goSpread(currentSpread + 1));
     document.getElementById("btnSound").addEventListener("click", (e) => {
       soundOn = !soundOn;
       e.currentTarget.innerHTML = soundOn ? IC.sound : IC.mute;
@@ -1754,6 +1849,40 @@
   function initSwipeFlip() {
     const asm = document.getElementById("bookAssembly");
     if (!asm) return;
+    if (IS_MOBILE_LITE) {
+      // Lightweight pure-2D single-page swipe + edge tap (ZERO 3D transforms, 100% pinch-zoom safe!)
+      const activePts = new Set();
+      let sx = 0, sy = 0, valid = false;
+      asm.addEventListener("pointerdown", (e) => {
+        activePts.add(e.pointerId);
+        if (activePts.size >= 2) { valid = false; return; }
+        if (document.querySelector(".table-overlay.open")) { valid = false; return; }
+        if (e.target.closest("button, input, textarea, select, a, label, .stage-item, .p-tag, .stage-decor, .rpg-standee, .rpg-chip, .wax-pill, .library-card, .ink-heart-btn")) {
+          valid = false; return;
+        }
+        sx = e.clientX; sy = e.clientY; valid = true;
+      }, { passive: true });
+      window.addEventListener("pointerup", (e) => {
+        activePts.delete(e.pointerId);
+        if (!valid || activePts.size > 0) { valid = false; return; }
+        valid = false;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) return;
+        if (dx < -38) { stepMobilePage(1); return; }
+        if (dx > 38) { stepMobilePage(-1); return; }
+        if (Math.hypot(dx, dy) < 10) {
+          const bw = document.getElementById("bookWorld")?.getBoundingClientRect();
+          if (bw) {
+            const relX = (e.clientX - bw.left) / Math.max(1, bw.width);
+            if (relX < 0.34) stepMobilePage(-1);
+            else if (relX > 0.66) stepMobilePage(1);
+          }
+        }
+      }, { passive: true });
+      window.addEventListener("pointercancel", (e) => { activePts.delete(e.pointerId); valid = false; }, { passive: true });
+      return;
+    }
     const leaves = () => [...document.querySelectorAll("#leavesHost .leaf")];
     let drag = null;
     let peekFaces = [];
