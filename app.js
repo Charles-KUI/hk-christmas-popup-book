@@ -392,16 +392,15 @@
     });
   }
   window.__hkWarmBookSfx = warmSfxCache;
-  // Defer book-flip SFX preloading until after 3D intro finishes or idle so intro gets 100% boot bandwidth
-  if (typeof requestIdleCallback === "function") {
-    setTimeout(() => requestIdleCallback(() => warmSfxCache(), { timeout: 3500 }), 2800);
-  } else {
-    setTimeout(warmSfxCache, 4000);
+  // Defer book-flip SFX preloading until first user gesture (avoids mobile boot RAM spike!)
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerdown", warmSfxCache, { once: true, passive: true });
+    window.addEventListener("keydown", warmSfxCache, { once: true, passive: true });
   }
   const bgmAudio = new Audio(`./assets/audio/xmas_bgm.mp3?v=${IMG_VER}`);
   bgmAudio.loop = true;
   bgmAudio.volume = 0.28;
-  bgmAudio.preload = "auto";
+  bgmAudio.preload = "none";
   let userPausedBgm = false;
   let bgmFadeRaf = 0;
   let bgmDesiredVol = 0.28;
@@ -1084,7 +1083,7 @@
     const extra = a.extraCls ? ` ${a.extraCls}` : "";
     if (a.kind === "cut") {
       const snowOv = a.domeSnow ? `<canvas class="dome-snow-canvas" data-origami="dome_snow" width="320" height="220"></canvas>` : "";
-      return `<div class="stage-item kind-cut${extra}" data-item="${a.itemId}" style="${style}"><img src="${imgUrl(a.src)}" alt="${title}" loading="lazy" decoding="async" />${snowOv}</div>`;
+      return `<div class="stage-item kind-cut${extra}" data-item="${a.itemId}" style="${style}"><img data-src="${imgUrl(a.src)}" alt="${title}" decoding="async" />${snowOv}</div>`;
     }
     if (a.kind === "origami") {
       return `<div class="stage-item kind-origami${extra}" data-item="${a.itemId}" style="${style}"><canvas data-origami="${a.origami}" width="${a.cw || 220}" height="${a.ch || 280}"></canvas></div>`;
@@ -1095,7 +1094,7 @@
     const tapeCls = a.tape ? `tape-${a.tape}` : "";
     return `
       <div class="stage-item kind-${a.kind} ${tapeCls}${extra}" data-item="${a.itemId}" style="${style}">
-        <div class="frame-box"><div class="frame-img"><img src="${imgUrl(a.src)}" alt="${title}" loading="lazy" decoding="async" /></div></div>
+        <div class="frame-box"><div class="frame-img"><img data-src="${imgUrl(a.src)}" alt="${title}" decoding="async" /></div></div>
       </div>`;
   }
 
@@ -1159,7 +1158,7 @@
       }).join("");
 
       scene.innerHTML = `
-        <div class="stage-bg ${cfg.leftOnlyStage ? "left-only" : ""}"><img src="${cfg.stage}" alt="" loading="lazy" decoding="async" /><div class="stage-patina" aria-hidden="true"></div></div>
+        <div class="stage-bg ${cfg.leftOnlyStage ? "left-only" : ""}"><img data-src="${cfg.stage}" alt="" decoding="async" /><div class="stage-patina" aria-hidden="true"></div></div>
         ${layersHtml}
         ${wingsHtml}
         <div class="stage-fx ${cfg.leftOnlyStage ? "left-only" : ""}">${buildFx(cfg.fx)}</div>
@@ -1248,12 +1247,12 @@
       const rightScene = PANO_SCENES[idx];
       if (rightScene && rightScene.stage && !rightScene.rightTextOnly && spec.front.type === "panoBase") {
         frontFace.classList.add("printed-stage");
-        frontFace.style.backgroundImage = `url("${rightScene.stage}")`;
+        frontFace.dataset.bg = rightScene.stage;
       }
       const leftScene = PANO_SCENES[idx + 1];
       if (leftScene && leftScene.stage && spec.back.type === "panoBase") {
         backFace.classList.add("printed-stage");
-        backFace.style.backgroundImage = `url("${leftScene.stage}")`;
+        backFace.dataset.bg = leftScene.stage;
       }
       leaf.appendChild(frontFace);
       leaf.appendChild(backFace);
@@ -1344,11 +1343,31 @@
     bw.style.setProperty("--book-fit-x", `${fitX.toFixed(1)}px`);
   }
 
+  function hydrateNearbySpreads(center) {
+    const lo = Math.max(0, center - 1);
+    const hi = Math.min(TOTAL_LEAVES, center + 1);
+    for (let idx = lo; idx <= hi; idx++) {
+      const leaf = document.querySelector(`#leavesHost .leaf[data-idx="${idx}"]`);
+      if (leaf) {
+        leaf.querySelectorAll("[data-bg]").forEach((el) => {
+          if (!el.style.backgroundImage) el.style.backgroundImage = `url("${el.dataset.bg}")`;
+        });
+      }
+      const sc = document.querySelector(`#panoTheater .pano-scene[data-spread="${idx}"]`);
+      if (sc) {
+        sc.querySelectorAll("img[data-src]").forEach((img) => {
+          if (!img.getAttribute("src")) img.src = img.dataset.src;
+        });
+      }
+    }
+  }
+
   function updateBook(snd = true, fromCover = false) {
     const asm = document.getElementById("bookAssembly");
     asm.classList.toggle("state-closed-front", currentSpread === 0);
     asm.classList.toggle("state-closed-back", currentSpread === TOTAL_LEAVES);
     fitBookToViewport();
+    hydrateNearbySpreads(currentSpread);
 
     document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
       const idx = Number(leaf.dataset.idx);

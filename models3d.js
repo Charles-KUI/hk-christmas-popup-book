@@ -11,12 +11,20 @@
 (() => {
   const hasThree = Boolean(window.THREE);
   const THREE = window.THREE;
+  const isMobile3D = Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 768 ||
+    (navigator.maxTouchPoints > 0 && Math.max(window.innerWidth || 1280, window.innerHeight || 720) <= 1024);
   let renderer = null;
-  if (hasThree) {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "default" });
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NoToneMapping; // keep warm pastel storybook colors faithful!
+  function ensureRenderer() {
+    if (renderer || !hasThree) return renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile3D, powerPreference: "default" });
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping; // keep warm pastel storybook colors faithful!
+    } catch (_) {
+      renderer = null;
+    }
+    return renderer;
   }
 
   // ---- Shared Handmade Storybook Toon & Ink-Outline Helpers ----
@@ -1147,14 +1155,13 @@
   function scan() {
     entries = [...document.querySelectorAll("canvas[data-origami]")].map((el) => {
       const kind = el.dataset.origami;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile3D ? 1.25 : 2);
       const w = Number(el.getAttribute("width")) || 260;
       const h = Number(el.getAttribute("height")) || 300;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
       const ctx = el.getContext("2d");
-      const model = FACTORIES[kind] ? FACTORIES[kind]() : null;
-      return { el, kind, ctx, w, h, dpr, model, wasActive: false, openAt: 0, forcedU: null };
+      return { el, kind, ctx, w, h, dpr, model: null, modelTried: false, wasActive: false, openAt: 0, forcedU: null };
     });
   }
 
@@ -1162,6 +1169,8 @@
   const UNFOLD_DELAY_MS = 110;
   const start = performance.now();
   function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.body.classList.contains("intro-cg-active") || document.body.classList.contains("rotate-gate-open")) return;
     const t = (now - start) / 1000;
     for (const e of entries) {
       const sceneEl = e.el.closest(".pano-scene");
@@ -1169,6 +1178,12 @@
       if (!active) {
         e.wasActive = false;
         continue;
+      }
+      if (!e.modelTried) {
+        e.modelTried = true;
+        if (FACTORIES[e.kind] && ensureRenderer()) {
+          e.model = FACTORIES[e.kind]();
+        }
       }
       if (!e.wasActive) {
         e.wasActive = true;
@@ -1195,7 +1210,6 @@
         DRAWERS_2D[e.kind](e.ctx, e.w, e.h, t, openU);
       }
     }
-    requestAnimationFrame(tick);
   }
 
   window.Origami3D = {

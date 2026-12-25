@@ -1392,9 +1392,9 @@
   // PURE-CODE GPU GLSL FLOWING MAGICAL LUMINOUS PARTICLE CHRISTMAS TREE (11,000 GPU PARTICLES + 4 VOLUMETRIC SILK RIBBONS + 3 DYNAMIC ROOM LIGHTS!)
   // Zero per-frame CPU particle updates (60 FPS silky smooth!). Serves as the PRIMARY LIGHT SOURCE in dark Act 3A,
   // then gracefully unravels & disperses outward across the room in Act 3B as the room warms & brightens!
-  function createMagicalParticleTree(glowTex, sparkle4Tex, pixelRatio) {
+  function createMagicalParticleTree(glowTex, sparkle4Tex, pixelRatio, countOverride) {
     const grp = new THREE.Group();
-    const COUNT = 11000;
+    const COUNT = countOverride || 11000;
 
     // Deterministic fast PRNG so every frame & capture is 100% reproducible!
     let seed = 20261226;
@@ -2625,11 +2625,18 @@
     const W = container.clientWidth || window.innerWidth || 1280;
     const H = container.clientHeight || window.innerHeight || 720;
 
-    const isMobileDevice = Math.min(W, H) < 768;
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    const _qs = new URLSearchParams(window.location.search);
+    const isForceHQ = _qs.get("introPortrait") === "1" || _qs.get("introAudit") === "1";
+    const isMobileDevice = !isForceHQ && (Math.min(W, H) < 768 || (navigator.maxTouchPoints > 0 && Math.max(W, H) <= 1024));
+    const introDir = isMobileDevice ? "./assets/intro_m" : "./assets/intro";
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isMobileDevice,
+      alpha: true,
+      powerPreference: isMobileDevice ? "default" : "high-performance",
+    });
     renderer.setClearColor(0x101318, 1);
-    // Performance optimization (G6.3): cap pixelRatio at 1.25 on mobile / 1.35 on desktop for smooth 60fps!
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 1.35));
+    // Crash-proof mobile memory cap (1.15x max DPR on phones avoids WKWebView Jetsam OOM!)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.15 : 1.35));
     renderer.setSize(W, H);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -2638,6 +2645,13 @@
     if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
     }
+    renderer.domElement.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      if (!finished) {
+        silenceIntroAudio();
+        finishIntro(onComplete, false);
+      }
+    }, false);
     container.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
@@ -2645,7 +2659,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "99";
+    const V = "100";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -2666,7 +2680,12 @@
         t.wrapT = THREE.RepeatWrapping;
         t.repeat.set(repeat[0], repeat[1]);
       }
-      t.anisotropy = Math.min(isMobileDevice ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+      if (isMobileDevice) {
+        t.generateMipmaps = false;
+        t.minFilter = THREE.LinearFilter;
+        t.magFilter = THREE.LinearFilter;
+      }
+      t.anisotropy = Math.min(isMobileDevice ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
       return t;
     };
 
@@ -2674,7 +2693,7 @@
     let resolveEnvTex = null;
     allIntroTexPromises.push(new Promise((r) => { resolveEnvTex = r; }));
     loader.load(
-      `./assets/intro/env_study_room.jpg?v=${V}`,
+      `${introDir}/env_study_room.jpg?v=${V}`,
       (eqTex) => {
         eqTex.mapping = THREE.EquirectangularReflectionMapping;
         if ("colorSpace" in eqTex && THREE.SRGBColorSpace) eqTex.colorSpace = THREE.SRGBColorSpace;
@@ -2687,47 +2706,47 @@
       () => { if (resolveEnvTex) resolveEnvTex(); }
     );
 
-    // ====== PHOTOREALISTIC MACRO PBR TEXTURE SUITE (ALL NON-ORIGAMI OBJECTS!) ======
-    const paperNorm       = loadTex("./assets/intro/paper_normal.jpg", false, [2.5, 2.5]);
-    const paperRough      = loadTex("./assets/intro/paper_rough.jpg", false, [2.5, 2.5]);
-    const paperMacroNorm  = loadTex("./assets/intro/paper_macro_normal.jpg", false, [4.2, 4.2], true);
-    const paperMacroRough = loadTex("./assets/intro/paper_macro_rough.jpg", false, [4.2, 4.2]);
-    const walnutAlb       = loadTex("./assets/intro/walnut_albedo.jpg", true, null, true);
-    const walnutNorm      = loadTex("./assets/intro/walnut_normal.jpg", false);
-    const walnutRough     = loadTex("./assets/intro/walnut_rough.jpg", false);
-    const brassAlb        = loadTex("./assets/intro/brass_ruler_albedo.jpg", true);
-    const brassRulerNorm  = loadTex("./assets/intro/brass_ruler_normal.jpg", false);
-    const brassRulerRough = loadTex("./assets/intro/brass_ruler_rough.jpg", false);
-    const leatherPebNorm  = loadTex("./assets/intro/leather_pebble_normal.jpg", false, [2.2, 2.6]);
-    const leatherPebRough = loadTex("./assets/intro/leather_pebble_rough.jpg", false, [2.2, 2.6]);
-    const castBronzeAlb   = loadTex("./assets/intro/cast_bronze_albedo.jpg", true, [1.6, 2.6]);
-    const castBronzeNorm  = loadTex("./assets/intro/cast_bronze_normal.jpg", false, [1.6, 2.6]);
-    const castBronzeRough = loadTex("./assets/intro/cast_bronze_rough.jpg", false, [1.6, 2.6]);
-    const coverFrontTex   = loadTex("./assets/intro/book_front_cover_exact.jpg", true);
+    // ====== PHOTOREALISTIC MACRO PBR TEXTURE SUITE (512px mobile intro_m mirror -> -78% VRAM on phones!) ======
+    const paperNorm       = loadTex(`${introDir}/paper_normal.jpg`, false, [2.5, 2.5]);
+    const paperRough      = loadTex(`${introDir}/paper_rough.jpg`, false, [2.5, 2.5]);
+    const paperMacroNorm  = loadTex(`${introDir}/paper_macro_normal.jpg`, false, [4.2, 4.2], true);
+    const paperMacroRough = loadTex(`${introDir}/paper_macro_rough.jpg`, false, [4.2, 4.2]);
+    const walnutAlb       = loadTex(`${introDir}/walnut_albedo.jpg`, true, null, true);
+    const walnutNorm      = loadTex(`${introDir}/walnut_normal.jpg`, false);
+    const walnutRough     = loadTex(`${introDir}/walnut_rough.jpg`, false);
+    const brassAlb        = loadTex(`${introDir}/brass_ruler_albedo.jpg`, true);
+    const brassRulerNorm  = loadTex(`${introDir}/brass_ruler_normal.jpg`, false);
+    const brassRulerRough = loadTex(`${introDir}/brass_ruler_rough.jpg`, false);
+    const leatherPebNorm  = loadTex(`${introDir}/leather_pebble_normal.jpg`, false, [2.2, 2.6]);
+    const leatherPebRough = loadTex(`${introDir}/leather_pebble_rough.jpg`, false, [2.2, 2.6]);
+    const castBronzeAlb   = loadTex(`${introDir}/cast_bronze_albedo.jpg`, true, [1.6, 2.6]);
+    const castBronzeNorm  = loadTex(`${introDir}/cast_bronze_normal.jpg`, false, [1.6, 2.6]);
+    const castBronzeRough = loadTex(`${introDir}/cast_bronze_rough.jpg`, false, [1.6, 2.6]);
+    const coverFrontTex   = loadTex(`${introDir}/book_front_cover_exact.jpg`, true);
     const coverEdgeTex    = loadTex("./assets/covers/edge_emerald.jpg", true);
     const coverBackTex    = loadTex("./assets/covers/cover_burgundy_leather.jpg", true);
-    const pageEdgeTex     = loadTex("./assets/intro/page_edge_ultra_fine.jpg", true, [1, 1.4]);
-    const studyBgTex      = loadTex("./assets/intro/study_backdrop.jpg", true, null, true);
+    const pageEdgeTex     = loadTex(`${introDir}/page_edge_ultra_fine.jpg`, true, [1, 1.4]);
+    const studyBgTex      = loadTex(`${introDir}/study_backdrop.jpg`, true, null, true);
 
     const pencilTex = {
-      cedarAlb:     loadTex("./assets/intro/pencil_cedar_albedo.jpg", true, null, true),
-      cedarNorm:    loadTex("./assets/intro/pencil_cedar_normal.jpg", false),
-      cedarRough:   loadTex("./assets/intro/pencil_cedar_rough.jpg", false),
-      barrelAlb:    loadTex("./assets/intro/pencil_barrel_albedo.jpg", true),
-      barrelNorm:   loadTex("./assets/intro/pencil_barrel_normal.jpg", false),
-      barrelRough:  loadTex("./assets/intro/pencil_barrel_rough.jpg", false),
-      barrelMetal:  loadTex("./assets/intro/pencil_barrel_metal.jpg", false),
-      graphiteNorm: loadTex("./assets/intro/pencil_graphite_normal.jpg", false),
-      brassAlb:     loadTex("./assets/intro/pencil_brass_albedo.jpg", true),
-      brassNorm:    loadTex("./assets/intro/pencil_brass_normal.jpg", false),
-      eraserAlb:    loadTex("./assets/intro/pencil_eraser_albedo.jpg", true),
-      eraserNorm:   loadTex("./assets/intro/pencil_eraser_normal.jpg", false),
+      cedarAlb:     loadTex(`${introDir}/pencil_cedar_albedo.jpg`, true, null, true),
+      cedarNorm:    loadTex(`${introDir}/pencil_cedar_normal.jpg`, false),
+      cedarRough:   loadTex(`${introDir}/pencil_cedar_rough.jpg`, false),
+      barrelAlb:    loadTex(`${introDir}/pencil_barrel_albedo.jpg`, true),
+      barrelNorm:   loadTex(`${introDir}/pencil_barrel_normal.jpg`, false),
+      barrelRough:  loadTex(`${introDir}/pencil_barrel_rough.jpg`, false),
+      barrelMetal:  loadTex(`${introDir}/pencil_barrel_metal.jpg`, false),
+      graphiteNorm: loadTex(`${introDir}/pencil_graphite_normal.jpg`, false),
+      brassAlb:     loadTex(`${introDir}/pencil_brass_albedo.jpg`, true),
+      brassNorm:    loadTex(`${introDir}/pencil_brass_normal.jpg`, false),
+      eraserAlb:    loadTex(`${introDir}/pencil_eraser_albedo.jpg`, true),
+      eraserNorm:   loadTex(`${introDir}/pencil_eraser_normal.jpg`, false),
     };
     const botanicalTex = {
-      barkAlb:   loadTex("./assets/intro/pine_bark_albedo.jpg", true),
-      barkNorm:  loadTex("./assets/intro/pine_bark_normal.jpg", false),
-      hollyAlb:  loadTex("./assets/intro/holly_leaf_albedo.jpg", true),
-      hollyNorm: loadTex("./assets/intro/holly_leaf_normal.jpg", false),
+      barkAlb:   loadTex(`${introDir}/pine_bark_albedo.jpg`, true),
+      barkNorm:  loadTex(`${introDir}/pine_bark_normal.jpg`, false),
+      hollyAlb:  loadTex(`${introDir}/holly_leaf_albedo.jpg`, true),
+      hollyNorm: loadTex(`${introDir}/holly_leaf_normal.jpg`, false),
     };
 
     const glowTex = makeGlowTexture("rgba(255,250,224,1)", "rgba(255,212,110,0.68)", "rgba(255,168,52,0.10)");
@@ -3132,22 +3151,26 @@
     pencilTipAO.visible = false;
     scene.add(pencilTipAO);
 
-    // ====== DYNAMIC LIVE STROKE-BY-STROKE DRAFTING PAGE CANVAS (2048×1024) WITH PRE-SKETCHED SIDE BLUEPRINTS ======
+    // ====== DYNAMIC LIVE STROKE-BY-STROKE DRAFTING PAGE CANVAS (2048×1024 desktop / 1024×512 mobile -> 4× lighter!) ======
+    const pcScale = isMobileDevice ? 0.5 : 1.0;
     const pageCanvas = document.createElement("canvas");
-    pageCanvas.width = 2048;
-    pageCanvas.height = 1024;
+    pageCanvas.width = Math.round(2048 * pcScale);
+    pageCanvas.height = Math.round(1024 * pcScale);
     const pCtx = pageCanvas.getContext("2d");
+    pCtx.scale(pcScale, pcScale);
 
     const draftStrokeCanvas = document.createElement("canvas");
-    draftStrokeCanvas.width = 2048;
-    draftStrokeCanvas.height = 1024;
+    draftStrokeCanvas.width = Math.round(2048 * pcScale);
+    draftStrokeCanvas.height = Math.round(1024 * pcScale);
     const dCtx = draftStrokeCanvas.getContext("2d");
+    dCtx.scale(pcScale, pcScale);
     let paintedStrokeLen = 0;
 
     const basePaperCache = document.createElement("canvas");
-    basePaperCache.width = 2048;
-    basePaperCache.height = 1024;
+    basePaperCache.width = Math.round(2048 * pcScale);
+    basePaperCache.height = Math.round(1024 * pcScale);
     const bpCtx = basePaperCache.getContext("2d");
+    bpCtx.scale(pcScale, pcScale);
 
     function worldToPagePx(wx, wz) {
       const u = 0.5 + wx / (2 * (PAGE_W - 0.08));
@@ -3429,7 +3452,7 @@
     let resolveBasePaper = null;
     allIntroTexPromises.push(new Promise((r) => { resolveBasePaper = r; }));
     rebuildBasePaperCache(null);
-    pCtx.drawImage(basePaperCache, 0, 0);
+    pCtx.drawImage(basePaperCache, 0, 0, 2048, 1024);
     const basePaperImg = new Image();
     basePaperImg.onload = () => {
       rebuildBasePaperCache(basePaperImg);
@@ -3438,7 +3461,7 @@
       triggerSeekRedraw();
     };
     basePaperImg.onerror = () => { if (resolveBasePaper) resolveBasePaper(); };
-    basePaperImg.src = `./assets/intro/paper_macro_albedo.jpg?v=${V}`;
+    basePaperImg.src = `${introDir}/paper_macro_albedo.jpg?v=${V}`;
 
     const pageTex = new THREE.CanvasTexture(pageCanvas);
     if ("colorSpace" in pageTex && THREE.SRGBColorSpace) pageTex.colorSpace = THREE.SRGBColorSpace;
@@ -3495,12 +3518,12 @@
         paintedStrokeLen = distLen;
       }
 
-      pCtx.drawImage(basePaperCache, 0, 0);
+      pCtx.drawImage(basePaperCache, 0, 0, 2048, 1024);
       if (paintedStrokeLen > 0) {
         const lineFade = 1.0 - magicGlow * 0.78;
         pCtx.save();
         pCtx.globalAlpha = clamp01(lineFade);
-        pCtx.drawImage(draftStrokeCanvas, 0, 0);
+        pCtx.drawImage(draftStrokeCanvas, 0, 0, 2048, 1024);
         pCtx.restore();
 
         if (magicGlow > 0.02 && magicGlow < 0.98) {
@@ -3765,7 +3788,7 @@
     const PLINTH_TOP_Y = plinthObj.topDeckY;
 
     // --- B. CENTER HERO: PURE-CODE 11,000-PARTICLE GPU GLSL FLOWING MAGICAL CHRISTMAS TREE (PRIMARY LIGHT SOURCE!) ---
-    const magicTree = createMagicalParticleTree(glowTex, sparkle4Tex, renderer.getPixelRatio());
+    const magicTree = createMagicalParticleTree(glowTex, sparkle4Tex, renderer.getPixelRatio(), isMobileDevice ? 4800 : 11000);
     magicTree.group.position.set(0, plinthBaseY + PLINTH_TOP_Y - 0.02, 0.06);
     dioramaGrp.add(magicTree.group);
 
@@ -5302,8 +5325,8 @@
         setLoaderVisible(true, true);
         playing = true;
 
-        // Wait cleanly behind minimalist loading veil until ALL intro textures, audio & shaders are pre-warmed across frames!
-        const minVeilMs = new Promise((r) => setTimeout(r, 480));
+        // Wait cleanly behind minimalist loading veil (avoid heavy multi-pass VRAM spike on mobile phones!)
+        const minVeilMs = new Promise((r) => setTimeout(r, isMobileDevice ? 360 : 480));
         Promise.all([waitFullPreloadReady(), minVeilMs]).then(() => {
           if (!playing || mySession !== startSessionId) return;
           const runStep = (fn, next) => requestAnimationFrame(() => {
@@ -5311,23 +5334,62 @@
             try { fn(); } catch (_) {}
             next();
           });
-          runStep(() => renderer.compile(scene, camera), () => {
-            runStep(() => updateAtTime(10.4), () => {
-              runStep(() => updateAtTime(15.6), () => {
-                runStep(() => updateAtTime(0), () => {
-                  requestAnimationFrame(() => {
-                    if (!playing || mySession !== startSessionId) return;
-                    setLoaderVisible(false, false);
-                    if (skBtn) skBtn.style.opacity = "1";
-                    elapsedSec = 0;
-                    lastTickMs = 0;
-                    rafId = requestAnimationFrame(tick);
-                  });
+          const beginLoop = () => requestAnimationFrame(() => {
+            if (!playing || mySession !== startSessionId) return;
+            setLoaderVisible(false, false);
+            if (skBtn) skBtn.style.opacity = "1";
+            elapsedSec = 0;
+            lastTickMs = 0;
+            rafId = requestAnimationFrame(tick);
+          });
+          if (isMobileDevice) {
+            runStep(() => updateAtTime(0), beginLoop);
+          } else {
+            runStep(() => renderer.compile(scene, camera), () => {
+              runStep(() => updateAtTime(10.4), () => {
+                runStep(() => updateAtTime(15.6), () => {
+                  runStep(() => updateAtTime(0), beginLoop);
                 });
               });
             });
-          });
+          }
         });
+      },
+      dispose() {
+        startSessionId++;
+        playing = false;
+        silenceIntroAudio();
+        cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", onResize);
+        try {
+          if (scene) {
+            scene.traverse((obj) => {
+              if (obj.geometry && typeof obj.geometry.dispose === "function") obj.geometry.dispose();
+              const mats = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+              mats.forEach((m) => {
+                Object.keys(m).forEach((k) => {
+                  const v = m[k];
+                  if (v && v.isTexture && typeof v.dispose === "function") v.dispose();
+                });
+                if (typeof m.dispose === "function") m.dispose();
+              });
+            });
+            if (scene.environment && typeof scene.environment.dispose === "function") scene.environment.dispose();
+          }
+          if (pmrem && typeof pmrem.dispose === "function") pmrem.dispose();
+          pageTex.dispose();
+          if (renderer) {
+            renderer.renderLists && renderer.renderLists.dispose && renderer.renderLists.dispose();
+            renderer.dispose();
+            const gl = renderer.getContext && renderer.getContext();
+            const ext = gl && gl.getExtension("WEBGL_lose_context");
+            if (ext) ext.loseContext();
+            if (renderer.domElement && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+          }
+        } catch (_) {}
+        renderer = null;
+        scene = null;
+        camera = null;
       },
       seek(sec, camKey = null) {
         startSessionId++;
@@ -5370,21 +5432,30 @@
     playing = false;
     cancelAnimationFrame(rafId);
     document.body.classList.remove("intro-cg-active");
+    const releaseGpu = () => {
+      if (ctrl && typeof ctrl.dispose === "function") {
+        ctrl.dispose();
+        ctrl = null;
+      }
+      if (typeof onComplete === "function") onComplete();
+    };
     if (overlayEl) {
       if (alreadyDissolved) {
         overlayEl.classList.add("is-done");
         overlayEl.style.display = "none";
         overlayEl.style.opacity = "1";
-        if (typeof onComplete === "function") onComplete();
+        releaseGpu();
       } else {
         overlayEl.classList.add("is-fading");
         setTimeout(() => {
           overlayEl.classList.add("is-done");
           overlayEl.style.display = "none";
           overlayEl.style.opacity = "1";
-          if (typeof onComplete === "function") onComplete();
+          releaseGpu();
         }, 420);
       }
+    } else {
+      releaseGpu();
     }
   }
 
@@ -5392,7 +5463,7 @@
   function bootIntro() {
     overlayEl = document.getElementById("introOverlay");
     const canvasHost = document.getElementById("introCanvasHost");
-    if (!overlayEl || !canvasHost || typeof THREE === "undefined") return;
+    if (!overlayEl || !canvasHost) return;
 
     const params = new URLSearchParams(window.location.search);
     const introParam = params.get("intro");
@@ -5400,32 +5471,95 @@
     const camParam = params.get("introCam");
     const presetParam = params.get("introPreset");
     const auditParam = params.get("introAudit");
+    const isDebugMode = auditParam === "1" || Boolean(presetParam) || timeParam !== null || params.get("introPortrait") === "1";
 
-    ctrl = initIntroScene(canvasHost, () => {
+    const skipToBook = () => {
+      document.body.classList.remove("rotate-gate-open", "intro-cg-active");
+      overlayEl.classList.add("is-done");
+      overlayEl.style.display = "none";
+      finished = true;
       window.__hkGoSpread?.(0);
-    });
+    };
+
+    const ensureCtrlAndStart = () => {
+      if (typeof THREE === "undefined") { skipToBook(); return; }
+      if (!ctrl) {
+        try {
+          ctrl = initIntroScene(canvasHost, () => { window.__hkGoSpread?.(0); });
+        } catch (_) {
+          skipToBook();
+          return;
+        }
+      }
+      ctrl.start();
+    };
 
     document.getElementById("btnSkipIntro")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      ctrl.skip();
+      if (ctrl) ctrl.skip();
+      else skipToBook();
     });
     document.getElementById("btnReplayIntro")?.addEventListener("click", (e) => {
       e.stopPropagation();
       window.__hkGoSpread?.(0);
-      ctrl.start();
+      ensureCtrlAndStart();
     });
 
     window.IntroCG = {
-      play: () => ctrl.start(),
-      skip: () => ctrl.skip(),
-      seek: (sec, camKey) => ctrl.seek(sec, camKey),
-      getTelemetry: (sec) => ctrl.getTelemetry(sec),
-      runFullTelemetrySweep: () => ctrl.runFullTelemetrySweep(),
+      play: () => ensureCtrlAndStart(),
+      skip: () => (ctrl ? ctrl.skip() : skipToBook()),
+      seek: (sec, camKey) => {
+        if (!ctrl && typeof THREE !== "undefined") ctrl = initIntroScene(canvasHost, () => { window.__hkGoSpread?.(0); });
+        ctrl?.seek(sec, camKey);
+      },
+      getTelemetry: (sec) => ctrl?.getTelemetry(sec),
+      runFullTelemetrySweep: () => ctrl?.runFullTelemetrySweep(),
       TOTAL_DUR,
       HERO_DARK_TIME,
       HERO_BRIGHT_TIME,
       HERO_TIME,
     };
+
+    if (introParam === "skip" || typeof THREE === "undefined") {
+      skipToBook();
+      return;
+    }
+
+    // Mobile portrait: show calm emerald-gold "建议横屏观看" gate BEFORE allocating WebGL VRAM!
+    const isTouchPhonePortrait = params.get("introRotateTest") === "1" || (
+      !isDebugMode &&
+      window.matchMedia &&
+      window.matchMedia("(max-width: 900px) and (orientation: portrait)").matches &&
+      (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches)
+    );
+    if (isTouchPhonePortrait) {
+      let gateStarted = false;
+      document.body.classList.add("rotate-gate-open");
+      const dismissAndStart = () => {
+        if (gateStarted) return;
+        gateStarted = true;
+        window.removeEventListener("resize", onRotateCheck);
+        window.removeEventListener("orientationchange", onRotateCheck);
+        document.body.classList.remove("rotate-gate-open");
+        requestAnimationFrame(() => ensureCtrlAndStart());
+      };
+      const onRotateCheck = () => {
+        if (window.innerWidth > window.innerHeight) dismissAndStart();
+      };
+      document.getElementById("btnContinuePortrait")?.addEventListener("click", dismissAndStart, { once: true });
+      window.addEventListener("resize", onRotateCheck);
+      window.addEventListener("orientationchange", onRotateCheck);
+      return;
+    }
+
+    try {
+      ctrl = initIntroScene(canvasHost, () => {
+        window.__hkGoSpread?.(0);
+      });
+    } catch (_) {
+      skipToBook();
+      return;
+    }
 
     if (auditParam === "1") {
       // Wait cleanly for pencil_loop.mp3 HTTP fetch to resolve before dumping complete v2.0 QA JSON!
@@ -5454,10 +5588,6 @@
         const sk = document.getElementById("btnSkipIntro");
         if (sk) sk.style.display = "none";
       }
-    } else if (introParam === "skip") {
-      overlayEl.classList.add("is-done");
-      overlayEl.style.display = "none";
-      finished = true;
     } else {
       ctrl.start();
     }

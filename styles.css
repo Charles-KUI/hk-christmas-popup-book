@@ -2796,8 +2796,92 @@ body.intro-cg-active .desk-turn.next {
   transform: translateY(-1px);
 }
 
+/* Mobile Portrait Gentle Landscape Recommendation Gate */
+.rotate-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 76% 64% at 50% 44%, rgba(36, 62, 46, 0.42) 0%, rgba(14, 18, 17, 0.96) 66%, #0a0d0d 100%);
+}
+body.rotate-gate-open .rotate-hint {
+  display: flex;
+}
+body.rotate-gate-open .book-world,
+body.rotate-gate-open .desk-turn,
+body.rotate-gate-open .desk-footer,
+body.rotate-gate-open .intro-overlay {
+  visibility: hidden;
+  pointer-events: none;
+}
+.rh-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 34px 28px 26px;
+  max-width: 310px;
+  width: 100%;
+  border-radius: 14px;
+  background: linear-gradient(168deg, rgba(24, 48, 35, 0.92) 0%, rgba(14, 28, 20, 0.95) 100%);
+  border: 1.2px solid rgba(232, 200, 124, 0.42);
+  outline: 1px dashed rgba(232, 200, 124, 0.24);
+  outline-offset: -8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+.rh-icon {
+  width: 62px;
+  height: 62px;
+  filter: drop-shadow(0 0 14px rgba(242, 207, 124, 0.35));
+}
+.rh-icon svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  animation: rhRotatePhone 2.8s cubic-bezier(0.32, 0.08, 0.22, 1) infinite;
+}
+@keyframes rhRotatePhone {
+  0%, 16%   { transform: rotate(0deg); }
+  48%, 74%  { transform: rotate(-90deg); }
+  92%, 100% { transform: rotate(0deg); }
+}
+.rh-title {
+  font-family: var(--font-title);
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  color: #f4d88c;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.rh-sub {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(244, 234, 212, 0.78);
+}
+.rh-dismiss {
+  margin-top: 8px;
+  appearance: none;
+  border: 1px solid rgba(232, 200, 124, 0.36);
+  background: rgba(255, 246, 224, 0.08);
+  color: rgba(242, 228, 196, 0.86);
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  padding: 7px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.rh-dismiss:active { background: rgba(232, 200, 124, 0.18); }
+
 /* ============ MOBILE & NARROW VIEWPORT CLEAN AUTO-FIT ============ */
 @media (max-width: 1020px), (max-height: 660px) {
+  html, body {
+    background-attachment: scroll;
+  }
   .table-stage {
     padding: 12px 0 64px;
     min-height: 100dvh;
