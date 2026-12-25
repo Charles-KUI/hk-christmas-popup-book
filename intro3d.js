@@ -2627,7 +2627,7 @@
 
     const _qs = new URLSearchParams(window.location.search);
     const isForceHQ = _qs.get("introPortrait") === "1" || _qs.get("introAudit") === "1";
-    const isMobileDevice = !isForceHQ && (Math.min(W, H) < 768 || (navigator.maxTouchPoints > 0 && Math.max(W, H) <= 1024));
+    const isMobileDevice = !isForceHQ && (Math.min(W, H) < 620 || (navigator.maxTouchPoints > 0 && Math.max(W, H) <= 1024));
     const introDir = isMobileDevice ? "./assets/intro_m" : "./assets/intro";
     renderer = new THREE.WebGLRenderer({
       antialias: !isMobileDevice,
@@ -2659,7 +2659,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "100";
+    const V = "101";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);

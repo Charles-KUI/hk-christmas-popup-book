@@ -11,7 +11,7 @@
 (() => {
   const hasThree = Boolean(window.THREE);
   const THREE = window.THREE;
-  const isMobile3D = Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 768 ||
+  const isMobile3D = Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 620 ||
     (navigator.maxTouchPoints > 0 && Math.max(window.innerWidth || 1280, window.innerHeight || 720) <= 1024);
   let renderer = null;
   function ensureRenderer() {
