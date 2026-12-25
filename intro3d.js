@@ -6,9 +6,9 @@
 //   Act 4 (24.8–31.4s): Textured V-Fold pop-up closing (0.000mm floor sinking, 0.000mm cover penetration) + 0.0px walnut-desk WebGL-to-DOM match-cut!
 
 (() => {
-  const TOTAL_DUR = 31.4;
-  const HERO_DARK_TIME = 18.6;
-  const HERO_BRIGHT_TIME = 24.0;
+  const TOTAL_DUR = 28.4;
+  const HERO_DARK_TIME = 15.6;
+  const HERO_BRIGHT_TIME = 21.0;
   const HERO_TIME = HERO_DARK_TIME;
   const PAGE_W = 3.92;
   const PAGE_H = 4.78;
@@ -2646,7 +2646,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "93";
+    const V = "94";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -2862,11 +2862,11 @@
       // Trigger BGM fade-in the moment magic appears: soft bloom when magic lifts the pencil (0.35s),
       // swelling to full Christmas warmth when Act 2 conjures the magical particle tree (12.6s).
       if (playing && typeof window.__hkStartBgmFadeIn === "function") {
-        if (!audioState.played.bgmStart && t >= 0.35 && t < 12.6) {
+        if (!audioState.played.bgmStart && t >= 0.28 && t < 9.6) {
           audioState.played.bgmStart = true;
-          window.__hkStartBgmFadeIn(0.16, 2000);
+          window.__hkStartBgmFadeIn(0.16, 1800);
         }
-        if (!audioState.played.bgmSwell && t >= 12.6 && t < 29.5) {
+        if (!audioState.played.bgmSwell && t >= 9.6 && t < 26.5) {
           audioState.played.bgmStart = true;
           audioState.played.bgmSwell = true;
           window.__hkStartBgmFadeIn(0.28, 2200);
@@ -2887,9 +2887,9 @@
         }
       }
       if (playing && !isSoundMuted()) {
-        if (!audioState.played.sparkle && t >= 12.8 && t < 14.8) { audioState.played.sparkle = true; playOneShotSfx("fairy_sparkle", 0.26); }
-        if (!audioState.played.bell    && t >= 19.8 && t < 21.8) { audioState.played.bell = true;    playOneShotSfx("magic_bell", 0.28); }
-        if (!audioState.played.close   && t >= 27.4 && t < 29.2) { audioState.played.close = true;   playOneShotSfx("page_big", 0.32); }
+        if (!audioState.played.sparkle && t >= 9.8  && t < 11.8) { audioState.played.sparkle = true; playOneShotSfx("fairy_sparkle", 0.26); }
+        if (!audioState.played.bell    && t >= 16.8 && t < 18.8) { audioState.played.bell = true;    playOneShotSfx("magic_bell", 0.28); }
+        if (!audioState.played.close   && t >= 24.4 && t < 26.2) { audioState.played.close = true;   playOneShotSfx("page_big", 0.32); }
       }
     }
 
@@ -3417,9 +3417,9 @@
     pageTex.minFilter = THREE.LinearFilter;
     pageTex.magFilter = THREE.LinearFilter;
 
-    // Act 1: Lift-first magic levitation (0.32s -> 1.95s) + Fluid ONE-STROKE calligraphic center tree (1.95s -> 10.75s)!
+    // Act 1: Lift-first magic levitation (0.24s -> 1.50s) + Brisk Fluid ONE-STROKE calligraphic center tree (1.50s -> 7.90s)!
     const draftData = buildDraftStrokes();
-    const draftTimeline = buildDraftTimeline(draftData, 1.95, 10.75);
+    const draftTimeline = buildDraftTimeline(draftData, 1.50, 7.90);
     let lastDraftLen = -1;
     let lastShimmer = -1;
 
@@ -3963,18 +3963,18 @@
     ]);
 
     function evalWispPos(t) {
-      const u = clamp01((t - 12.6) / 4.4);
+      const u = clamp01((t - 9.6) / 4.4);
       return wispSpline.getPoint(u);
     }
 
-    // Serene, monotonic 1-way cinema dolly for Act 1 (0.0s -> 12.6s):
+    // Serene, monotonic 1-way cinema dolly for Act 1 (0.0s -> 9.6s):
     // Opens framing the resting pencil & full lift-first levitation arc, glides into tactile macro, then pulls smoothly straight to Hero Showcase!
     const act1CamSpline = new THREE.CatmullRomCurve3([
-      new THREE.Vector3( 3.25, 4.45, 6.85), // 0.00 (t=0.0s): clearly frames resting pencil + lift-first takeoff!
-      new THREE.Vector3( 1.52, 2.52, 4.05), // 0.28 (t=3.5s): glides smoothly into sweeping one-stroke lower boughs
-      new THREE.Vector3( 0.72, 2.38, 4.18), // 0.56 (t=7.1s): intimate macro showing rough cedar wood & undulating cotton paper!
-      new THREE.Vector3( 0.28, 3.62, 7.30), // 0.80 (t=10.1s): smooth unhurried pull-back revealing crown star & lay-down
-      new THREE.Vector3( 0.00, 4.62, 10.60),// 1.00 (t=12.6s): EXACT serene Hero Showcase pose (ZERO Act 2 drone swooping!)
+      new THREE.Vector3( 2.85, 4.18, 6.70), // 0.00 (t=0.0s): clearly frames resting pencil + lift-first takeoff!
+      new THREE.Vector3( 1.48, 2.75, 4.65), // 0.28 (t=2.7s): glides smoothly into sweeping one-stroke lower boughs
+      new THREE.Vector3( 0.72, 2.76, 5.20), // 0.56 (t=5.4s): intimate tactile view of rough cedar wood & undulating cotton paper!
+      new THREE.Vector3( 0.26, 3.74, 7.80), // 0.80 (t=7.7s): smooth unhurried pull-back revealing crown star & lay-down
+      new THREE.Vector3( 0.00, 4.62, 10.60),// 1.00 (t=9.6s): EXACT serene Hero Showcase pose (ZERO Act 2 drone swooping!)
     ]);
     const act1TgtSpline = new THREE.CatmullRomCurve3([
       new THREE.Vector3( 2.45, 0.78, 1.05),
@@ -4014,18 +4014,18 @@
       const first = draftTimeline.events[0];
       const startPageY = pageArchY(first.x0, 1);
 
-      // Phase 0 (0.00s -> 1.95s): TWO-STAGE LIFT-FIRST MAGIC LEVITATION!
+      // Phase 0 (0.00s -> 1.50s): TWO-STAGE LIFT-FIRST MAGIC LEVITATION!
       // Rises vertically straight UP well ABOVE the 3 right tabs FIRST, then glides gracefully over them onto the center spine!
       if (t < draftTimeline.tStart) {
-        const liftU  = easeOutCubic(smoothstep(0.32, 0.96, t));
-        const glideU = easeInOutCubic(smoothstep(0.76, draftTimeline.tStart, t));
-        const descendU = easeInOutCubic(smoothstep(1.22, draftTimeline.tStart, t));
+        const liftU  = easeOutCubic(smoothstep(0.24, 0.76, t));
+        const glideU = easeInOutCubic(smoothstep(0.60, draftTimeline.tStart, t));
+        const descendU = easeInOutCubic(smoothstep(0.95, draftTimeline.tStart, t));
         const wx = lerp(_restPos.x, first.x0, glideU);
         const wz = lerp(_restPos.z - BOOK_Z, first.z0, glideU);
         const baseY = lerp(_restPos.y, startPageY, glideU);
         const peakLift = 1.14 * liftU * (1.0 - descendU);
         const hoverSway = Math.sin(glideU * Math.PI) * 0.10;
-        const rotU = easeInOutCubic(smoothstep(0.45, draftTimeline.tStart, t));
+        const rotU = easeInOutCubic(smoothstep(0.34, draftTimeline.tStart, t));
         return {
           x: wx, z: wz,
           absY: baseY + peakLift,
@@ -4277,25 +4277,25 @@
       const dm = cachedDomMatch || computeDomMatchTarget();
       let fov = 35.6;
 
-      if (t < 12.6) {
-        // ACT 1 (0.0–12.6s): Arc-length uniform serene macro dolly gliding smoothly into exact Hero Showcase pose at t=12.6s!
-        const u = clamp01(t / 12.6);
-        const uS = lerp(u, easeInOutCubic(u), 0.14);
+      if (t < 9.6) {
+        // ACT 1 (0.0–9.6s): Arc-length uniform serene macro dolly gliding smoothly into exact Hero Showcase pose at t=9.6s!
+        const u = clamp01(t / 9.6);
+        const uS = lerp(u, easeInOutCubic(u), 0.12);
         _camPos.copy(act1CamSpline.getPointAt(uS));
         _camTgt.copy(act1TgtSpline.getPointAt(uS));
-        fov = lerp(32.5, 35.6, uS) - Math.sin(uS * Math.PI) * 2.2;
-      } else if (t < 24.8) {
-        // ACT 2 + ACT 3A + ACT 3B (12.6–24.8s): STEADY SERENE HERO FRAMING (no dizzying swooping!) with gentle breathing drift!
-        const breathe = Math.sin((t - 12.6) * 0.28);
+        fov = lerp(32.5, 35.6, uS) - Math.sin(uS * Math.PI) * 2.0;
+      } else if (t < 21.8) {
+        // ACT 2 + ACT 3A + ACT 3B (9.6–21.8s): STEADY SERENE HERO FRAMING (no dizzying swooping!) with gentle breathing drift!
+        const breathe = Math.sin((t - 9.6) * 0.28);
         _camPos.copy(_pHero);
         _camPos.x += breathe * 0.06;
         _camPos.y += Math.abs(breathe) * 0.015;
-        _camPos.z -= smoothstep(19.8, 24.0, t) * 0.05;
+        _camPos.z -= smoothstep(16.8, 21.0, t) * 0.05;
         _camTgt.copy(_tHero);
         fov = 35.6;
       } else {
-        // ACT 4 (24.8–31.4s): V-Fold bisection close + 0.0px transparent WebGL-to-DOM match-cut!
-        const u = easeInOutCubic(clamp01((t - 24.8) / 5.45));
+        // ACT 4 (21.8–28.4s): V-Fold bisection close + 0.0px transparent WebGL-to-DOM match-cut!
+        const u = easeInOutCubic(clamp01((t - 21.8) / 5.45));
         fov = lerp(35.6, dm.fovDeg, u);
         _camPos.lerpVectors(_pHero, dm.posEnd, u);
         _camPos.x += Math.sin(u * Math.PI) * 0.72;
@@ -4338,11 +4338,11 @@
       //   Act 3B (19.8–24.8s): Tree disperses into golden stardust -> warm Christmas Eve fireside study blooms bright!
       const hPhase = t - HERO_BRIGHT_TIME;
       const hearthFlicker = 1.0 + 0.14 * Math.sin(hPhase * 5.3) * Math.sin(hPhase * 2.1) + 0.07 * Math.sin(hPhase * 11.7);
-      const deskBlend = smoothstep(29.00, 30.25, t);
-      const handoffDissolve = smoothstep(30.55, 31.30, t);
+      const deskBlend = smoothstep(26.00, 27.25, t);
+      const handoffDissolve = smoothstep(27.55, 28.30, t);
 
-      const act1LightU  = 1.0 - easeInOutCubic(smoothstep(11.6, 13.4, t));
-      const roomBrightU = easeInOutCubic(smoothstep(19.9, 23.9, t));
+      const act1LightU  = 1.0 - easeInOutCubic(smoothstep(8.6, 10.4, t));
+      const roomBrightU = easeInOutCubic(smoothstep(16.9, 20.9, t));
 
       _bgTmpCol.lerpColors(bgColorDark, bgColorBright, roomBrightU);
       bgPlaneMat.color.lerpColors(_bgTmpCol, bgColorAct1, act1LightU);
@@ -4367,16 +4367,16 @@
       hearthLowLight.intensity = lerp(lerp(0.22, 2.75, roomBrightU), 0.90, act1LightU) * hearthFlicker * (1.0 - deskBlend);
       draftRakeLight.intensity = 1.45 * act1LightU;
 
-      // --- 1. ACT 1 LIFT-FIRST LEVITATION (0.32s->1.95s) + ONE-STROKE DRAWING (1.95s->10.75s) + LIFT-FIRST LAY-DOWN (10.75s->12.25s) ---
+      // --- 1. ACT 1 LIFT-FIRST LEVITATION (0.24s->1.50s) + BRISK ONE-STROKE DRAWING (1.50s->7.90s) + LIFT-FIRST LAY-DOWN (7.90s->9.25s) ---
       const dState = evalDraftState(t);
-      const magicSweepU = clamp01((t - 12.5) / 3.0);
+      const magicSweepU = clamp01((t - 9.5) / 3.0);
       redrawDraftUpTo(dState.draftDist, magicSweepU, false);
       syncIntroAudio(t, dState);
 
       // Update gentle golden magic motes orbiting ONLY the pencil mid-barrel while floating & sketching!
       if (pencil.userData.magicUniforms) {
         pencil.userData.magicUniforms.uTime.value = t;
-        const magicHold = smoothstep(0.15, 0.65, t) * (1.0 - smoothstep(11.35, 12.20, t));
+        const magicHold = smoothstep(0.12, 0.52, t) * (1.0 - smoothstep(8.45, 9.20, t));
         pencil.userData.magicUniforms.uOpacity.value = 0.72 * magicHold;
         if (pencil.userData.magicPts) pencil.userData.magicPts.visible = magicHold > 0.005;
       }
@@ -4405,18 +4405,18 @@
           liftY: dState.liftY,
           strokeKind: dState.kind,
         };
-      } else if (t < 12.25) {
+      } else if (t < 9.25) {
         // Two-stage high-arc lay-down: sails high OVER the right tabs FIRST, then descends gently straight onto resting walnut spot!
-        const outU    = easeInOutCubic(smoothstep(draftTimeline.tEnd, 11.75, t));
-        const settleU = easeInOutCubic(smoothstep(11.62, 12.25, t));
-        const liftUp  = easeOutCubic(smoothstep(draftTimeline.tEnd, 11.15, t));
+        const outU    = easeInOutCubic(smoothstep(draftTimeline.tEnd, 8.82, t));
+        const settleU = easeInOutCubic(smoothstep(8.70, 9.25, t));
+        const liftUp  = easeOutCubic(smoothstep(draftTimeline.tEnd, 8.30, t));
         const lastSt  = draftData.strokes[draftData.strokes.length - 1];
         _lastStPos.set(lastSt.x1, pageArchY(lastSt.x1, 1), BOOK_Z + lastSt.z1);
         const px = lerp(_lastStPos.x, _restPos.x, outU);
         const pz = lerp(_lastStPos.z, _restPos.z, outU);
         const py = lerp(_lastStPos.y, _restPos.y, outU) + 1.18 * liftUp * (1.0 - settleU);
         pencil.position.set(px, py, pz);
-        const rotU = easeInOutCubic((t - draftTimeline.tEnd) / (12.25 - draftTimeline.tEnd));
+        const rotU = easeInOutCubic((t - draftTimeline.tEnd) / (9.25 - draftTimeline.tEnd));
         pencil.rotation.set(
           lerp(-0.38, -Math.PI * 0.5, rotU),
           lerp(0.20, -0.05, rotU),
@@ -4440,15 +4440,15 @@
           isTravel: false, liftY: 0, strokeKind: "resting",
         };
       }
-      // Show resting desk AO both BEFORE takeoff (0.0..0.45s) and AFTER landing (12.0..29.6s)!
-      const restAOViz = (1.0 - smoothstep(0.32, 0.65, t)) + smoothstep(11.95, 12.35, t);
-      pencilRestAO.material.opacity = clamp01(restAOViz) * 0.80 * (1.0 - smoothstep(29.4, 30.4, t));
-      const pencilCastsShad = t > 0.30 && t < 12.25;
+      // Show resting desk AO both BEFORE takeoff (0.0..0.45s) and AFTER landing (9.0..26.6s)!
+      const restAOViz = (1.0 - smoothstep(0.24, 0.55, t)) + smoothstep(8.95, 9.35, t);
+      pencilRestAO.material.opacity = clamp01(restAOViz) * 0.80 * (1.0 - smoothstep(26.4, 27.4, t));
+      const pencilCastsShad = t > 0.22 && t < 9.25;
       pencil.children.forEach((ch) => { if (ch.isMesh) ch.castShadow = pencilCastsShad; });
 
-      // --- 2. ACT 4 AUTHENTIC 1-DOF V-FOLD BISECTION CLOSING (25.00s -> 29.40s) ---
-      const closeU = easeInOutCubic(clamp01((t - 25.00) / 4.40));
-      const openFactor = 1.0 - smoothstep(24.60, 25.00, t);
+      // --- 2. ACT 4 AUTHENTIC 1-DOF V-FOLD BISECTION CLOSING (22.00s -> 26.40s) ---
+      const closeU = easeInOutCubic(clamp01((t - 22.00) / 4.40));
+      const openFactor = 1.0 - smoothstep(21.60, 22.00, t);
       const theta = Math.PI * (1.0 - closeU);
 
       leftArchSurf.updateArch(openFactor);
@@ -4470,8 +4470,8 @@
       frontCoverPivot.position.y = coverPivotY;
       frontBoard.castShadow = closeU > 0.01;
 
-      // -- A. SIMULTANEOUS SOFT HARMONIC CONJURING (12.6s -> 17.4s): Magical Tree + All Origami Props Rise Together! --
-      const plinthOpenU = smoothstep(12.6, 14.8, t);
+      // -- A. SIMULTANEOUS SOFT HARMONIC CONJURING (9.6s -> 14.4s): Magical Tree + All Origami Props Rise Together! --
+      const plinthOpenU = smoothstep(9.6, 11.8, t);
       plinthObj.updateFold(plinthOpenU);
       plinthObj.setBisectClose(closeU);
       plinthGrp.visible = plinthOpenU > 0.004 && closeU < 0.86;
@@ -4479,16 +4479,16 @@
       plinthAO.visible  = plinthGrp.visible;
       plinthAO.material.opacity = 0.88 * clamp01(plinthOpenU) * (1.0 - smoothstep(0.05, 0.65, closeU));
 
-      const treeFormU     = smoothstep(12.6, 16.8, t);
-      const treeDisperseU = smoothstep(19.8, 24.0, t);
-      const treeLingerFade = 1.0 - smoothstep(24.7, 26.4, t);
+      const treeFormU     = smoothstep(9.6, 13.8, t);
+      const treeDisperseU = smoothstep(16.8, 21.0, t);
+      const treeLingerFade = 1.0 - smoothstep(21.7, 23.4, t);
       const treeStats = magicTree.update(t, treeFormU, treeDisperseU, treeLingerFade);
       const totalRoomLight = hemiLight.intensity + keyLight.intensity + rimLightL.intensity + rimLightR.intensity +
                              warmBounce.intensity + hearthLight.intensity + hearthLowLight.intensity + draftRakeLight.intensity;
       const treeLightShare = treeStats.totalTreeLight / Math.max(1e-5, treeStats.totalTreeLight + totalRoomLight);
 
-      // -- B. LEFT MEADOW (13.1s -> 16.4s): Soft simultaneous rise with magical tree! --
-      const leftPineOpenU = smoothstep(13.1, 15.8, t);
+      // -- B. LEFT MEADOW (10.1s -> 13.4s): Soft simultaneous rise with magical tree! --
+      const leftPineOpenU = smoothstep(10.1, 12.8, t);
       const leftPineU = leftPineOpenU * leftCloseFold;
       miniTreeLeft.group.visible = leftPineOpenU > 0.004 && leftInsideVis;
       const lpStatic = leftPineU >= 0.999 && closeU <= 0.001;
@@ -4506,7 +4506,7 @@
       }
       miniTreeLeft.group.position.y = miniTreeLeft.archLift * openFactor + 0.004;
 
-      const reinOpenU = smoothstep(13.2, 16.4, t);
+      const reinOpenU = smoothstep(10.2, 13.4, t);
       const reinU = reinOpenU * leftCloseFold;
       reindeerGrp.visible = reinOpenU > 0.004 && leftInsideVis;
       reindeerGrp.scale.setScalar(REIN_SCALE);
@@ -4516,10 +4516,10 @@
       reindeerHoofAOs.forEach((ao) => { ao.material.opacity = 0.86 * hoofAOFade; });
       reindeerBodyAO.material.opacity = 0.42 * hoofAOFade;
 
-      // -- C. RIGHT GIFT SQUARE (13.3s -> 16.5s) — SOFT HARMONIC BLOOM + ZERO FLOOR SINKING! --
+      // -- C. RIGHT GIFT SQUARE (10.3s -> 13.5s) — SOFT HARMONIC BLOOM + ZERO FLOOR SINKING! --
       const giftOpens = [];
       [gift1, gift2, gift3].forEach((gf, idx) => {
-        const t0 = 13.3 + idx * 0.25;
+        const t0 = 10.3 + idx * 0.25;
         const gOpenU = smoothstep(t0, t0 + 2.40, t);
         giftOpens.push(gOpenU);
         gf.group.visible = gOpenU > 0.004 && underCoverVis;
@@ -4528,12 +4528,12 @@
         gf.group.position.y = propFloorY(gf.group.position.x);
       });
       rightPageAOMesh.visible = giftOpens[0] > 0.15 && closeU < 0.72;
-      rightPageAOMesh.material.opacity = 0.80 * smoothstep(13.8, 16.4, t) * (1.0 - smoothstep(0.08, 0.65, closeU));
+      rightPageAOMesh.material.opacity = 0.80 * smoothstep(10.8, 13.4, t) * (1.0 - smoothstep(0.08, 0.65, closeU));
 
-      // -- D. RIGHT ALPINE COTTAGES, MINI PINE & CAST-BRONZE STREETLAMP (13.6s -> 16.9s) --
+      // -- D. RIGHT ALPINE COTTAGES, MINI PINE & CAST-BRONZE STREETLAMP (10.6s -> 13.9s) --
       const cotOpens = [];
       [cot1Obj, cot2Obj].forEach((co, idx) => {
-        const t0 = 13.6 + idx * 0.28;
+        const t0 = 10.6 + idx * 0.28;
         const cOpenU = smoothstep(t0, t0 + 2.45, t);
         cotOpens.push(cOpenU);
         co.group.visible = cOpenU > 0.004 && underCoverVis;
@@ -4541,11 +4541,11 @@
         co.setCloseLean(closeU);
         co.group.position.y = propFloorY(co.group.position.x);
       });
-      const cotLit = smoothstep(15.2, 16.8, t) * (1.0 - smoothstep(0.18, 0.56, closeU));
+      const cotLit = smoothstep(12.2, 13.8, t) * (1.0 - smoothstep(0.18, 0.56, closeU));
       winGlowMat.emissiveIntensity  = 2.35 * cotLit * (0.95 + 0.05 * hearthFlicker);
       doorGlowMat.emissiveIntensity = 2.25 * cotLit * (0.95 + 0.05 * hearthFlicker);
 
-      const rightPineOpenU = smoothstep(13.7, 16.3, t);
+      const rightPineOpenU = smoothstep(10.7, 13.3, t);
       const rightPineU = rightPineOpenU * (1.0 - smoothstep(0.08, 0.74, closeU));
       miniTreeRight.group.visible = rightPineOpenU > 0.004 && underCoverVis;
       const rpStatic = rightPineU >= 0.999 && closeU <= 0.001;
@@ -4563,14 +4563,14 @@
       }
       miniTreeRight.group.position.y = propFloorY(miniTreeRight.x);
 
-      const lampOpenU = smoothstep(13.9, 16.8, t);
+      const lampOpenU = smoothstep(10.9, 13.8, t);
       streetlamp.group.visible = lampOpenU > 0.004 && underCoverVis;
       streetlamp.updateFold(lampOpenU);
       streetlamp.setCloseLean(closeU);
       streetlamp.group.position.y = propFloorY(streetlamp.group.position.x);
 
       // Keep streetlamp subdued while magical tree dominates Act 3A, blooming brightly as room wakes up in Act 3B!
-      const lampLit = smoothstep(15.4, 17.0, t) * (1.0 - smoothstep(0.14, 0.50, closeU));
+      const lampLit = smoothstep(12.4, 14.0, t) * (1.0 - smoothstep(0.14, 0.50, closeU));
       const lampRoomMul = lerp(0.32, 1.0, roomBrightU);
       const flicker = 0.96 + 0.04 * Math.sin(hPhase * 7.1);
       streetlamp.lampLight.intensity = 7.4 * lampLit * lampRoomMul * flicker;
@@ -4580,7 +4580,7 @@
       lampPoolMat.opacity = 0.46 * lampLit * lampRoomMul * flicker;
 
       // --- 3. GENTLE RISING MAGIC SHIMMER AROUND CENTER TREE (ACT 2) + PURE-GPU SNOW & FIRESIDE EMBERS ---
-      const wispVis = smoothstep(12.6, 13.1, t) * (1.0 - smoothstep(16.6, 17.3, t));
+      const wispVis = smoothstep(9.6, 10.1, t) * (1.0 - smoothstep(13.6, 14.3, t));
       wispCore.visible = wispVis > 0.01;
       wispGlow.visible = wispVis > 0.01;
       wispTrailPts.visible = wispVis > 0.01;
@@ -4595,7 +4595,7 @@
         wispTrailMat.opacity = wispVis * 0.88;
         const wa = wispTrailGeo.attributes.position.array;
         for (let i = 0; i < WISP_TRAIL_N; i++) {
-          const ts = Math.max(12.6, t - i * 0.012);
+          const ts = Math.max(9.6, t - i * 0.012);
           const p = evalWispPos(ts);
           const spread = (i / WISP_TRAIL_N) * 0.18;
           wa[i * 3]     = p.x + Math.sin(i * 7.1 + t * 4.5) * spread;
@@ -4608,7 +4608,7 @@
       }
 
       snowUniforms.uTime.value = t;
-      snowUniforms.uOpacity.value = 0.54 * (1.0 - smoothstep(28.0, 30.0, t));
+      snowUniforms.uOpacity.value = 0.54 * (1.0 - smoothstep(25.0, 27.0, t));
 
       // --- 4. ACT 4 PHYSICAL BOOK CLOSING (ZERO FLOOR SINKING + ZERO BLANK WHITE FLASH) & 0.0px MATCH-CUT ---
       const leftStackScaleY = lerp(0.78, 0.36, smoothstep(0.0, 0.76, closeU)) * (1.0 - smoothstep(0.76, 0.96, closeU));
@@ -4649,7 +4649,7 @@
       deskPropsGrp.visible = deskBlend < 0.85;
       pencil.visible = deskBlend < 0.85;
 
-      const tuckU = smoothstep(29.05, 30.00, t);
+      const tuckU = smoothstep(26.05, 27.00, t);
       tabsGrp.position.x = -tuckU * 0.72;
       tabsGrp.visible = tuckU < 0.95;
       dirRibbon.position.z = lerp(-PAGE_H * 0.5 - 0.14, -PAGE_H * 0.5 + 0.25, tuckU);
@@ -4660,14 +4660,14 @@
       bookBaseAO.material.opacity = 0.78 * (1.0 - deskBlend * 0.65);
 
       const dmNow = cachedDomMatch || computeDomMatchTarget();
-      bookRoot.scale.x = lerp(1.0, dmNow.scaleXMatch, smoothstep(28.6, 30.25, t));
+      bookRoot.scale.x = lerp(1.0, dmNow.scaleXMatch, smoothstep(25.6, 27.25, t));
       // Smoothly match DOM cover's matte-satin walnut-desk tone & suppress lower-left directional glare during handoff!
       exactFrontCoverMat.roughness = lerp(0.90, 0.99, deskBlend);
       exactFrontCoverMat.metalness = lerp(0.10, 0.02, deskBlend);
       exactFrontCoverMat.emissiveIntensity = 0.14 * deskBlend;
 
       if (playing && overlayEl) {
-        if (t >= 30.25 && document.body.classList.contains("intro-cg-active")) {
+        if (t >= 27.25 && document.body.classList.contains("intro-cg-active")) {
           document.body.classList.remove("intro-cg-active");
           const skBtn = document.getElementById("btnSkipIntro");
           if (skBtn) skBtn.style.opacity = "0";
@@ -4819,22 +4819,22 @@
         maxAbsStrokeX = Math.max(maxAbsStrokeX, Math.abs(s.x0), Math.abs(s.x1));
       });
 
-      for (let t = 0.0; t <= 12.6 + 1e-4; t += 0.08) {
+      for (let t = 0.0; t <= 9.6 + 1e-4; t += 0.08) {
         updateAtTime(t);
         const cp = new THREE.Vector3(...liveState.camPos);
         if (prevCam) {
           const dv = cp.clone().sub(prevCam);
           const spd = dv.length() / 0.08;
-          if (t >= 0.4 && t <= 12.2 && spd > maxCamVel) maxCamVel = spd;
+          if (t >= 0.4 && t <= 9.2 && spd > maxCamVel) maxCamVel = spd;
           if (dv.length() > 0.012) {
             const vd = dv.clone().normalize();
-            if (prevVelDir && t >= 0.6 && t <= 11.8 && vd.dot(prevVelDir) < -0.25) camDirReversals++;
+            if (prevVelDir && t >= 0.6 && t <= 8.8 && vd.dot(prevVelDir) < -0.25) camDirReversals++;
             prevVelDir = vd;
           }
         }
         prevCam = cp;
 
-        if (t >= 0.35 && t < draftTimeline.tStart) {
+        if (t >= 0.28 && t < draftTimeline.tStart) {
           if (liveState.pencil.liftY > maxLevitationLift) maxLevitationLift = liveState.pencil.liftY;
         }
         if (t >= draftTimeline.tStart + 0.16 && t <= draftTimeline.tEnd - 0.16) {
@@ -4847,7 +4847,7 @@
             if (angVel > maxDrawAngVel) maxDrawAngVel = angVel;
           }
           prevRot = [rx, ry, rz];
-          if (!foundSolid && t >= 5.2 && Math.abs(liveState.pencil.pos[0]) > 0.38) {
+          if (!foundSolid && t >= 4.0 && Math.abs(liveState.pencil.pos[0]) > 0.38) {
             sampleSolidT = Number(t.toFixed(2)); foundSolid = true;
           }
         } else {
@@ -4872,7 +4872,7 @@
       let maxAct2CamVel = 0, prevAct2Cam = null;
       let wispInCoreFrames = 0, wispTotalFrames = 0;
 
-      for (let t = 12.6; t <= 17.6 + 1e-4; t += 0.08) {
+      for (let t = 9.6; t <= 14.6 + 1e-4; t += 0.08) {
         updateAtTime(t);
         const cp = new THREE.Vector3(...liveState.camPos);
         if (prevAct2Cam) {
@@ -4898,7 +4898,7 @@
         if (cotSub50.roof === null && fl.cot1Sub.roof >= 0.5) cotSub50.roof = Number(t.toFixed(2));
         if (cotSub50.chim === null && fl.cot1Sub.chim >= 0.5) cotSub50.chim = Number(t.toFixed(2));
 
-        if (liveState.wisp.visible && t >= 13.0 && t <= 16.6) {
+        if (liveState.wisp.visible && t >= 10.0 && t <= 13.6) {
           wispTotalFrames++;
           if (Math.abs(liveState.wisp.ndcX) <= 0.78 && Math.abs(liveState.wisp.ndcY) <= 0.78) wispInCoreFrames++;
         }
@@ -4930,7 +4930,7 @@
 
       // Verify lift-first takeoff & lay-down NEVER pass through the 3 right tabs!
       let minTakeoffTabClearY = 99;
-      for (const tc of [0.55, 0.75, 0.90, 1.10, 1.35, 11.45, 11.65, 11.85]) {
+      for (const tc of [0.42, 0.62, 0.80, 1.00, 8.45, 8.65, 8.85]) {
         updateAtTime(tc);
         const pb = new THREE.Box3().setFromObject(pencil);
         if (pb.min.x <= tabsBoxRest.max.x + 0.06 && pb.max.x >= PAGE_W - 0.24) {
@@ -4957,7 +4957,7 @@
       let maxCoverPen = 0, worstCoverPart = "none";
       let minPropFloorClear = 99, lampCot2ClearX = 99;
       let bisectAt50 = null, rightAt45 = null;
-      for (let t = 25.05; t <= 29.40 + 1e-4; t += 0.04) {
+      for (let t = 22.05; t <= 26.40 + 1e-4; t += 0.04) {
         updateAtTime(t);
         const pen = computeMaxCoverPenetration();
         if (pen.maxPen > maxCoverPen) { maxCoverPen = pen.maxPen; worstCoverPart = `${pen.worstPart}@closeU=${liveState.closing.closeU.toFixed(2)}`; }
@@ -4984,10 +4984,10 @@
         if (!bisectAt50 && liveState.closing.closeU >= 0.495) bisectAt50 = { ...liveState.closing };
       }
 
-      // 6. ACT 4->DOM SUB-PIXEL MATCH-CUT ALIGNMENT AUDIT (G6.2 at t = 30.45s!)
+      // 6. ACT 4->DOM SUB-PIXEL MATCH-CUT ALIGNMENT AUDIT (G6.2 at t = 27.45s!)
       cachedDomMatch = null;
       computeDomMatchTarget();
-      updateAtTime(30.45);
+      updateAtTime(27.45);
       const dmAudit = cachedDomMatch || computeDomMatchTarget();
       const topY = BOARD_T * 2 + STACK_H * 1.92;
       const bw = (PAGE_W + 0.08) * bookRoot.scale.x;
@@ -5035,7 +5035,7 @@
           draftSpan: Number((draftTimeline.tEnd - draftTimeline.tStart).toFixed(2)),
           avgDrawSpeed: Number(draftTimeline.avgDrawSpeed.toFixed(2)),
           oneStrokeBreaks: draftTimeline.travelCount,
-          pass: maxAbsStrokeX <= 1.65 && preSketchedSideStrokes.length >= 20 && (draftTimeline.tEnd - draftTimeline.tStart) >= 8.0 && draftTimeline.avgDrawSpeed >= 1.5 && draftTimeline.avgDrawSpeed <= 3.6 && draftTimeline.travelCount <= 1,
+          pass: maxAbsStrokeX <= 1.65 && preSketchedSideStrokes.length >= 20 && (draftTimeline.tEnd - draftTimeline.tStart) >= 6.0 && draftTimeline.avgDrawSpeed >= 1.5 && draftTimeline.avgDrawSpeed <= 3.6 && draftTimeline.travelCount <= 1,
         },
         G1_3_magicLevitationAndFlow: {
           maxLevitationLift: Number(maxLevitationLift.toFixed(3)),
@@ -5193,7 +5193,7 @@
         computeDomMatchTarget();
         forcedTime = Number(sec) || 0;
         forcedCamKey = camKey || null;
-        if (forcedTime >= 30.25) document.body.classList.remove("intro-cg-active");
+        if (forcedTime >= 27.25) document.body.classList.remove("intro-cg-active");
         else document.body.classList.add("intro-cg-active");
         overlayEl.style.opacity = "1";
         overlayEl.classList.remove("is-done", "is-fading");
