@@ -2625,10 +2625,11 @@
     const W = container.clientWidth || window.innerWidth || 1280;
     const H = container.clientHeight || window.innerHeight || 720;
 
+    const isMobileDevice = Math.min(W, H) < 768;
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setClearColor(0x101318, 1);
-    // Performance optimization (G6.3): cap pixelRatio at 1.35 for crisp retina edges & buttery smooth startup!
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    // Performance optimization (G6.3): cap pixelRatio at 1.25 on mobile / 1.35 on desktop for smooth 60fps!
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 1.35));
     renderer.setSize(W, H);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -2644,15 +2645,15 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "95";
+    const V = "96";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
     };
-    const criticalTexPromises = [];
-    const loadTex = (path, isColor = true, repeat = null, critical = false) => {
+    const allIntroTexPromises = [];
+    const loadTex = (path, isColor = true, repeat = null) => {
       let resolveTex = null;
-      if (critical) criticalTexPromises.push(new Promise((r) => { resolveTex = r; }));
+      allIntroTexPromises.push(new Promise((r) => { resolveTex = r; }));
       const t = loader.load(
         `${path}?v=${V}`,
         () => { if (resolveTex) resolveTex(); triggerSeekRedraw(); },
@@ -2665,13 +2666,13 @@
         t.wrapT = THREE.RepeatWrapping;
         t.repeat.set(repeat[0], repeat[1]);
       }
-      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      t.anisotropy = Math.min(isMobileDevice ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
       return t;
     };
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     let resolveEnvTex = null;
-    criticalTexPromises.push(new Promise((r) => { resolveEnvTex = r; }));
+    allIntroTexPromises.push(new Promise((r) => { resolveEnvTex = r; }));
     loader.load(
       `./assets/intro/env_study_room.jpg?v=${V}`,
       (eqTex) => {
@@ -2904,7 +2905,8 @@
     const keyLight = new THREE.DirectionalLight(0xffdea4, 1.54);
     keyLight.position.set(4.2, 10.2, 5.8);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    const shadSize = isMobileDevice ? 512 : 1024;
+    keyLight.shadow.mapSize.set(shadSize, shadSize);
     keyLight.shadow.camera.near = 1.0;
     keyLight.shadow.camera.far = 26;
     keyLight.shadow.camera.left = -7.8;
@@ -2959,6 +2961,8 @@
     const _sideTmpCol   = new THREE.Color();
     const _ceilTmpCol   = new THREE.Color();
 
+    const isForcedPortrait = new URLSearchParams(window.location.search).get("introPortrait") === "1";
+    const isPortraitMode = isForcedPortrait || (W / Math.max(1, H) < 1.05);
     const bgPlaneMat = new THREE.MeshBasicMaterial({ map: studyBgTex, color: 0xffffff, fog: false, transparent: true, opacity: 1 });
     const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(19.8, 6.24), bgPlaneMat);
     bgPlane.position.set(0, 2.98, 0);
@@ -2972,12 +2976,40 @@
       return g;
     });
     bgPivot.add(new THREE.Mesh(mergeBufferGeos(wingGeos), sideWallMat));
-    const bgCeilMat = new THREE.MeshBasicMaterial({ color: 0x8a7357, fog: false, transparent: true, opacity: 1 });
-    const bgCeilExt = new THREE.Mesh(new THREE.PlaneGeometry(28.0, 4.4), bgCeilMat);
-    bgCeilExt.position.set(0, 8.28, -0.02);
+    const bgCeilMat = new THREE.MeshBasicMaterial({ color: isPortraitMode ? 0x000000 : 0x8a7357, fog: false, transparent: true, opacity: 1 });
+    if (isPortraitMode) {
+      // Silky top-wall cinema vignette fading smoothly to pure black BEFORE bgPlane ends at y=6.10 -> 100% ZERO horizontal seam!
+      const fg = document.createElement("canvas");
+      fg.width = 16; fg.height = 256;
+      const fctx = fg.getContext("2d");
+      const fgrd = fctx.createLinearGradient(0, 0, 0, 256);
+      fgrd.addColorStop(0.00, "rgba(0,0,0,1.00)");
+      fgrd.addColorStop(0.24, "rgba(0,0,0,1.00)");
+      fgrd.addColorStop(0.54, "rgba(0,0,0,0.68)");
+      fgrd.addColorStop(0.80, "rgba(0,0,0,0.22)");
+      fgrd.addColorStop(1.00, "rgba(0,0,0,0.00)");
+      fctx.fillStyle = fgrd;
+      fctx.fillRect(0, 0, 16, 256);
+      const fTex = new THREE.CanvasTexture(fg);
+      const topFeather = new THREE.Mesh(
+        new THREE.PlaneGeometry(24.0, 3.6),
+        new THREE.MeshBasicMaterial({ map: fTex, transparent: true, depthWrite: false, fog: false })
+      );
+      topFeather.position.set(0, 4.90, 0.05);
+      bgPivot.add(topFeather);
+    }
+    const bgCeilExt = new THREE.Mesh(new THREE.PlaneGeometry(28.0, isPortraitMode ? 24.0 : 4.4), bgCeilMat);
+    bgCeilExt.position.set(0, isPortraitMode ? 18.0 : 8.28, -0.02);
     bgPivot.add(bgCeilExt);
 
     // ====== PHOTOREALISTIC HAND-RUBBED SATIN WALNUT WOOD DESK (SMOOTH FINE GRAIN, ZERO HARSH PITS!) ======
+    if (isPortraitMode) {
+      [walnutAlb, walnutNorm, walnutRough].forEach((tx) => {
+        tx.wrapS = THREE.RepeatWrapping;
+        tx.wrapT = THREE.RepeatWrapping;
+        tx.repeat.set(1, 2.6);
+      });
+    }
     const deskMat = new THREE.MeshStandardMaterial({
       color: 0xeee0cc,
       map: walnutAlb,
@@ -2990,9 +3022,9 @@
       transparent: true,
       opacity: 1,
     });
-    const desk = new THREE.Mesh(new THREE.PlaneGeometry(28, 11.6), deskMat);
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(28, isPortraitMode ? 30.0 : 11.6), deskMat);
     desk.rotation.x = -Math.PI / 2;
-    desk.position.set(0, 0, 0.78);
+    desk.position.set(0, 0, isPortraitMode ? 9.9 : 0.78);
     desk.receiveShadow = true;
     scene.add(desk);
 
@@ -3395,7 +3427,7 @@
     }
 
     let resolveBasePaper = null;
-    criticalTexPromises.push(new Promise((r) => { resolveBasePaper = r; }));
+    allIntroTexPromises.push(new Promise((r) => { resolveBasePaper = r; }));
     rebuildBasePaperCache(null);
     pCtx.drawImage(basePaperCache, 0, 0);
     const basePaperImg = new Image();
@@ -4294,9 +4326,33 @@
     const _lastStPos = new THREE.Vector3();
     const _wispWorld = new THREE.Vector3();
 
-    // ====== MASTER CONTINUOUS ONE-TAKE CAMERA SPLINE (31.4s — ZERO DIZZYING ACT 2 DRONE SWOOPS!) ======
+    // ====== MASTER CONTINUOUS ONE-TAKE CAMERA SPLINE (28.4s — RESPONSIVE PORTRAIT + DESKTOP!) ======
     function evalOneTakeCamera(t) {
       const dm = cachedDomMatch || computeDomMatchTarget();
+      const aspectNow = Math.max(0.36, camera.aspect || (W / H));
+      const usePortraitCam = isForcedPortrait || aspectNow < 1.05;
+
+      if (usePortraitCam) {
+        // Compute adaptive pullback distance so ENTIRE open book + reindeer + tree + cottages + streetlamp fit cleanly side-to-side on ANY phone!
+        const fovP = 46.5;
+        const halfTan = Math.tan(THREE.MathUtils.degToRad(fovP * 0.5));
+        const targetHalfW = 4.65; // fits full open spread (-3.92..+3.92) + tabs + walnut side margins cleanly!
+        const distFit = clamp(targetHalfW / Math.max(0.14, halfTan * aspectNow), 16.2, 26.5);
+        const pY = distFit * 0.39;
+        const pZ = distFit * 0.96;
+        const ease1 = smoothstep(0.0, 9.6, t);
+        if (isForcedPortrait || t < 21.8) {
+          _camPos.set(0.0, lerp(pY + 0.20, pY, ease1), lerp(pZ - 0.8, pZ, ease1));
+          _camTgt.set(0.0, lerp(0.82, 1.38, ease1), 0.25);
+          return { pos: _camPos, tgt: _camTgt, fov: fovP };
+        }
+        // Act 4 on real mobile browsers: smoothly glide from pulled-back portrait hero straight into 0.0px mobile DOM cover match-cut!
+        const u = easeInOutCubic(clamp01((t - 21.8) / 5.45));
+        const fov = lerp(fovP, dm.fovDeg, u);
+        _camPos.set(0.0, pY, pZ).lerp(dm.posEnd, u);
+        _camTgt.set(0.0, 1.38, 0.25).lerp(dm.tgtEnd, u);
+        return { pos: _camPos, tgt: _camTgt, fov };
+      }
       let fov = 35.6;
 
       if (t < 9.6) {
@@ -4371,7 +4427,8 @@
       _sideTmpCol.lerpColors(sideColorDark, sideColorBri, roomBrightU);
       sideWallMat.color.lerpColors(_sideTmpCol, sideColorAct1, act1LightU);
       _ceilTmpCol.lerpColors(ceilColorDark, ceilColorBri, roomBrightU);
-      bgCeilMat.color.lerpColors(_ceilTmpCol, ceilColorAct1, act1LightU);
+      if (isPortraitMode) bgCeilMat.color.setHex(0x000000);
+      else bgCeilMat.color.lerpColors(_ceilTmpCol, ceilColorAct1, act1LightU);
 
       // True shadow-casting master key light: warm raking studio angle in Act 1 -> dims for Act 2/3A magic -> warm fireside in Act 3B/4!
       keyLight.position.set(
@@ -5181,10 +5238,27 @@
       rafId = requestAnimationFrame(tick);
     };
 
-    const waitCriticalBootReady = () => Promise.race([
-      Promise.all(criticalTexPromises),
-      new Promise((r) => setTimeout(r, 850)),
+    const waitFullPreloadReady = () => Promise.race([
+      Promise.all([
+        Promise.all(allIntroTexPromises),
+        pencilFetchPromise,
+        document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]) : Promise.resolve(),
+      ]),
+      new Promise((r) => setTimeout(r, 4200)),
     ]);
+
+    function setLoaderVisible(show, instant = false) {
+      const ld = document.getElementById("introLoader");
+      if (!ld) return;
+      if (instant) {
+        ld.style.transition = "none";
+        ld.classList.toggle("is-ready", !show);
+        void ld.offsetWidth;
+        ld.style.transition = "";
+      } else {
+        ld.classList.toggle("is-ready", !show);
+      }
+    }
 
     return {
       start() {
@@ -5200,20 +5274,38 @@
         computeDomMatchTarget();
         document.body.classList.add("intro-cg-active");
         const skBtn = document.getElementById("btnSkipIntro");
-        if (skBtn) skBtn.style.opacity = "1";
+        if (skBtn) skBtn.style.opacity = "0";
         overlayEl.style.opacity = "1";
         overlayEl.classList.remove("is-done", "is-fading");
         overlayEl.style.display = "block";
+        setLoaderVisible(true, true);
         playing = true;
-        // Render immediate frame 0, then wait cleanly for critical Act 1 textures + 1-frame GPU warm-up BEFORE clock starts!
-        updateAtTime(0);
-        waitCriticalBootReady().then(() => {
+
+        // Wait cleanly behind minimalist loading veil until ALL intro textures, audio & shaders are pre-warmed across frames!
+        const minVeilMs = new Promise((r) => setTimeout(r, 480));
+        Promise.all([waitFullPreloadReady(), minVeilMs]).then(() => {
           if (!playing || mySession !== startSessionId) return;
-          try { renderer.compile(scene, camera); } catch (_) {}
-          updateAtTime(0);
-          elapsedSec = 0;
-          lastTickMs = 0;
-          rafId = requestAnimationFrame(tick);
+          const runStep = (fn, next) => requestAnimationFrame(() => {
+            if (!playing || mySession !== startSessionId) return;
+            try { fn(); } catch (_) {}
+            next();
+          });
+          runStep(() => renderer.compile(scene, camera), () => {
+            runStep(() => updateAtTime(10.4), () => {
+              runStep(() => updateAtTime(15.6), () => {
+                runStep(() => updateAtTime(0), () => {
+                  requestAnimationFrame(() => {
+                    if (!playing || mySession !== startSessionId) return;
+                    setLoaderVisible(false, false);
+                    if (skBtn) skBtn.style.opacity = "1";
+                    elapsedSec = 0;
+                    lastTickMs = 0;
+                    rafId = requestAnimationFrame(tick);
+                  });
+                });
+              });
+            });
+          });
         });
       },
       seek(sec, camKey = null) {
@@ -5222,6 +5314,7 @@
         silenceIntroAudio();
         cancelAnimationFrame(rafId);
         finished = false;
+        setLoaderVisible(false, true);
         cachedDomMatch = null;
         computeDomMatchTarget();
         forcedTime = Number(sec) || 0;
@@ -5236,6 +5329,8 @@
         setTimeout(() => { if (forcedTime !== null) { cachedDomMatch = null; computeDomMatchTarget(); updateAtTime(forcedTime); } }, 950);
       },
       skip() {
+        startSessionId++;
+        setLoaderVisible(false, true);
         silenceIntroAudio();
         finishIntro(onComplete, false);
       },

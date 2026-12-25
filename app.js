@@ -1317,10 +1317,38 @@
     return 28;                    // Flat-on-desk dramatic 3D pop-up showcase angle!
   }
 
+  function fitBookToViewport() {
+    const bw = document.getElementById("bookWorld");
+    if (!bw) return;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    if (vw >= 1020 && vh >= 660) {
+      bw.style.setProperty("--book-fit-scale", "1");
+      bw.style.setProperty("--book-fit-x", "0px");
+      return;
+    }
+    const isFront = currentSpread === 0;
+    const isBack = currentSpread === TOTAL_LEAVES;
+    let scale, fitX;
+    if (isFront) {
+      scale = Math.min((vw - 32) / 548, (vh - 156) / 572, 0.94);
+      fitX = -27 * scale;
+    } else if (isBack) {
+      scale = Math.min((vw - 36) / 486, (vh - 156) / 572, 0.94);
+      fitX = 0;
+    } else {
+      scale = Math.min((vw - 24) / 976, (vh - 140) / 576, 0.96);
+      fitX = -34 * scale;
+    }
+    bw.style.setProperty("--book-fit-scale", Math.max(0.28, scale).toFixed(4));
+    bw.style.setProperty("--book-fit-x", `${fitX.toFixed(1)}px`);
+  }
+
   function updateBook(snd = true, fromCover = false) {
     const asm = document.getElementById("bookAssembly");
     asm.classList.toggle("state-closed-front", currentSpread === 0);
     asm.classList.toggle("state-closed-back", currentSpread === TOTAL_LEAVES);
+    fitBookToViewport();
 
     document.querySelectorAll("#leavesHost .leaf").forEach((leaf) => {
       const idx = Number(leaf.dataset.idx);
@@ -1654,6 +1682,9 @@
     });
     document.getElementById("btnCloseFind").addEventListener("click", () => document.getElementById("findOverlay").classList.remove("open"));
     document.getElementById("btnClosePostcard").addEventListener("click", () => document.getElementById("postcardOverlay").classList.remove("open"));
+    window.addEventListener("resize", fitBookToViewport);
+    window.addEventListener("orientationchange", () => setTimeout(fitBookToViewport, 160));
+    fitBookToViewport();
   }
 
   // ====== Realistic Mouse & Touch Swipe/Drag-to-Turn Page Scrubbing ======
