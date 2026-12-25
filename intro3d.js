@@ -2645,7 +2645,7 @@
 
     camera = new THREE.PerspectiveCamera(35.6, W / H, 0.1, 80);
 
-    const V = "97";
+    const V = "99";
     const loader = new THREE.TextureLoader();
     const triggerSeekRedraw = () => {
       if (forcedTime !== null && updateAtTime) updateAtTime(forcedTime);
@@ -2962,7 +2962,7 @@
     const _ceilTmpCol   = new THREE.Color();
 
     const isForcedPortrait = new URLSearchParams(window.location.search).get("introPortrait") === "1";
-    const isPortraitMode = isForcedPortrait || (W / Math.max(1, H) < 1.05);
+    const isPortraitMode = isForcedPortrait || (W / Math.max(1, H) < 0.90);
     const bgPlaneMat = new THREE.MeshBasicMaterial({ map: studyBgTex, color: 0xffffff, fog: false, transparent: true, opacity: 1 });
     const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(19.8, 6.24), bgPlaneMat);
     bgPlane.position.set(0, 2.98, 0);
@@ -4319,6 +4319,8 @@
     // Pre-allocated scratch vectors -> zero GC frame-time jank (G6.3)!
     const _pHero = new THREE.Vector3(0.0, 4.62, 10.60);
     const _tHero = new THREE.Vector3(0.0, 1.88, 0.16);
+    const _pHeroFit = new THREE.Vector3();
+    const _tHeroFit = new THREE.Vector3();
     const _camPos = new THREE.Vector3();
     const _camTgt = new THREE.Vector3();
     const _restPos = new THREE.Vector3(4.78, 0.080, 2.02);
@@ -4326,59 +4328,78 @@
     const _lastStPos = new THREE.Vector3();
     const _wispWorld = new THREE.Vector3();
 
-    // ====== MASTER CONTINUOUS ONE-TAKE CAMERA SPLINE (28.4s — RESPONSIVE PORTRAIT + DESKTOP!) ======
+    // ====== MASTER CONTINUOUS ONE-TAKE CAMERA SPLINE (26.35s — CLOSE-UP ACT 1 ON BOTH MOBILE & DESKTOP!) ======
     function evalOneTakeCamera(t) {
       const dm = cachedDomMatch || computeDomMatchTarget();
       const aspectNow = Math.max(0.36, camera.aspect || (W / H));
-      const usePortraitCam = isForcedPortrait || aspectNow < 1.05;
 
-      if (usePortraitCam) {
-        // Compute adaptive pullback distance so ENTIRE open book + reindeer + tree + cottages + streetlamp fit cleanly side-to-side on ANY phone!
+      // Offline vertical video recording mode (?introPortrait=1) keeps rock-steady full-book framing
+      if (isForcedPortrait) {
         const fovP = 46.5;
         const halfTan = Math.tan(THREE.MathUtils.degToRad(fovP * 0.5));
-        const targetHalfW = 4.65; // fits full open spread (-3.92..+3.92) + tabs + walnut side margins cleanly!
-        const distFit = clamp(targetHalfW / Math.max(0.14, halfTan * aspectNow), 16.2, 26.5);
+        const distFit = clamp(4.65 / Math.max(0.14, halfTan * aspectNow), 16.2, 26.5);
         const pY = distFit * 0.39;
         const pZ = distFit * 0.96;
         const ease1 = smoothstep(0.0, 9.6, t);
-        if (isForcedPortrait || t < 21.8) {
-          _camPos.set(0.0, lerp(pY + 0.20, pY, ease1), lerp(pZ - 0.8, pZ, ease1));
-          _camTgt.set(0.0, lerp(0.82, 1.38, ease1), 0.25);
-          return { pos: _camPos, tgt: _camTgt, fov: fovP };
-        }
-        // Act 4 on real mobile browsers: briskly glide from pulled-back portrait hero straight into 0.0px mobile DOM cover match-cut!
-        const u = easeInOutCubic(clamp01((t - 21.8) / 3.55));
-        const fov = lerp(fovP, dm.fovDeg, u);
-        _camPos.set(0.0, pY, pZ).lerp(dm.posEnd, u);
-        _camTgt.set(0.0, 1.38, 0.25).lerp(dm.tgtEnd, u);
-        return { pos: _camPos, tgt: _camTgt, fov };
+        _camPos.set(0.0, lerp(pY + 0.20, pY, ease1), lerp(pZ - 0.8, pZ, ease1));
+        _camTgt.set(0.0, lerp(0.82, 1.38, ease1), 0.25);
+        return { pos: _camPos, tgt: _camTgt, fov: fovP };
       }
-      let fov = 35.6;
+
+      // Smooth responsive adaptation for narrow windows & portrait phones (0 on desktop >= 1.38 aspect!)
+      const narrowK = clamp01((1.38 - aspectNow) / (1.38 - 0.45));
+      const fovHero = lerp(35.6, 44.5, narrowK);
+      const halfTanHero = Math.tan(THREE.MathUtils.degToRad(fovHero * 0.5));
+      // Only pull Hero Showcase back just enough for the open book (-3.92..+3.92) + cozy margins to fit!
+      const zHeroFit = narrowK > 0.001
+        ? clamp(4.28 / Math.max(0.14, halfTanHero * aspectNow), 10.60, 22.8)
+        : 10.60;
+      const pullRatio = clamp01((zHeroFit - 10.60) / 11.2);
+      const yHeroFit = lerp(4.62, zHeroFit * 0.375, pullRatio);
+      _pHeroFit.set(0.0, yHeroFit, zHeroFit);
+      _tHeroFit.set(0.0, lerp(1.88, 1.46, pullRatio), lerp(0.16, 0.24, pullRatio));
+
+      let fov = fovHero;
 
       if (t < 9.6) {
-        // ACT 1 (0.0–9.6s): Arc-length uniform serene macro dolly gliding smoothly into exact Hero Showcase pose at t=9.6s!
+        // ACT 1 (0.0–9.6s): FULL TACTILE PENCIL CLOSE-UP on BOTH desktop & phones, gliding smoothly out to Hero Showcase!
         const u = clamp01(t / 9.6);
         const uS = lerp(u, easeInOutCubic(u), 0.12);
         _camPos.copy(act1CamSpline.getPointAt(uS));
         _camTgt.copy(act1TgtSpline.getPointAt(uS));
-        fov = lerp(32.5, 35.6, uS) - Math.sin(uS * Math.PI) * 2.0;
+        const baseFov = lerp(32.5, 35.6, uS) - Math.sin(uS * Math.PI) * 2.0;
+
+        if (narrowK > 0.001) {
+          // Keep intimate tactile pencil close-up DEAD-CENTER on narrow/portrait phones (pencil tip & entire sketch tree stay inside frame!),
+          // then smoothly glide out across u=0.60->1.00 into the full-book Hero Showcase!
+          const closeMul = lerp(1.0, 1.86, narrowK);
+          _camTgt.x = lerp(_camTgt.x, _camTgt.x * 0.28, narrowK * smoothstep(0.08, 0.24, u));
+          _camPos.x = lerp(_camPos.x, _camPos.x * 0.36, narrowK * smoothstep(0.08, 0.24, u));
+          _camPos.sub(_camTgt).multiplyScalar(closeMul).add(_camTgt);
+          const pullU = smoothstep(0.60, 1.00, u);
+          _camPos.lerp(_pHeroFit, pullU);
+          _camTgt.lerp(_tHeroFit, pullU);
+          fov = lerp(baseFov + narrowK * 8.6, fovHero, pullU);
+        } else {
+          fov = baseFov;
+        }
       } else if (t < 21.8) {
-        // ACT 2 + ACT 3A + ACT 3B (9.6–21.8s): STEADY SERENE HERO FRAMING (no dizzying swooping!) with gentle breathing drift!
+        // ACT 2 + ACT 3A + ACT 3B (9.6–21.8s): STEADY SERENE HERO FRAMING with gentle breathing drift!
         const breathe = Math.sin((t - 9.6) * 0.28);
-        _camPos.copy(_pHero);
+        _camPos.copy(_pHeroFit);
         _camPos.x += breathe * 0.06;
         _camPos.y += Math.abs(breathe) * 0.015;
         _camPos.z -= smoothstep(16.8, 21.0, t) * 0.05;
-        _camTgt.copy(_tHero);
-        fov = 35.6;
+        _camTgt.copy(_tHeroFit);
+        fov = fovHero;
       } else {
         // ACT 4 (21.8–26.35s): Brisk V-Fold bisection close + 0.0px transparent WebGL-to-DOM match-cut!
         const u = easeInOutCubic(clamp01((t - 21.8) / 3.55));
-        fov = lerp(35.6, dm.fovDeg, u);
-        _camPos.lerpVectors(_pHero, dm.posEnd, u);
-        _camPos.x += Math.sin(u * Math.PI) * 0.72;
-        _camPos.y += Math.sin(u * Math.PI) * 0.36;
-        _camTgt.lerpVectors(_tHero, dm.tgtEnd, u);
+        fov = lerp(fovHero, dm.fovDeg, u);
+        _camPos.lerpVectors(_pHeroFit, dm.posEnd, u);
+        _camPos.x += Math.sin(u * Math.PI) * 0.72 * (1.0 - narrowK * 0.65);
+        _camPos.y += Math.sin(u * Math.PI) * 0.36 * (1.0 - narrowK * 0.55);
+        _camTgt.lerpVectors(_tHeroFit, dm.tgtEnd, u);
       }
       return { pos: _camPos, tgt: _camTgt, fov };
     }
